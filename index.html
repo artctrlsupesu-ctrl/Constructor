@@ -59,6 +59,33 @@ hr{border:0;border-top:1px solid var(--border);margin:17px 0}
 .toolbar{display:flex;gap:7px;flex-wrap:wrap}
 .status{font-size:12px;color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+
+/* Модальне вікно експорту */
+.export-overlay{
+ position:fixed;inset:0;z-index:9999;
+ display:flex;align-items:center;justify-content:center;
+ padding:18px;background:rgba(0,0,0,.78);
+}
+.export-dialog{
+ position:relative;width:100%;max-width:420px;
+ max-height:85vh;overflow:auto;
+ background:var(--panel);border:1px solid var(--accent);
+ border-radius:12px;padding:20px;
+ box-shadow:0 12px 45px rgba(0,0,0,.6);
+}
+.export-dialog h3{margin:0 35px 8px 0;color:var(--accent)}
+.export-dialog textarea{
+ min-height:180px;max-height:45vh;
+ font-family:monospace;font-size:12px;
+ overflow:auto;white-space:pre;
+}
+.export-close{
+ position:absolute;right:12px;top:10px;
+ width:36px;height:36px;padding:0;font-size:20px;
+}
+.export-copy{width:100%;margin-top:10px}
+.export-hint{font-size:12px;color:var(--muted)}
+
 @media(max-width:650px){
 .editor-layout{grid-template-columns:1fr}
 .editor-nav{position:static;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -456,7 +483,7 @@ function openTree(){
  showScreen('tree');
 }
 function closeTree(){renderRoom(currentRoomId)}
-function openEditor(){
+ function openEditor(){
  if(!isAdmin){showScreen('admin-error');return}
  showScreen('editor');updateAllSelects();loadRoom();
  renderBranches();renderAdmins();renderNavOrder();
@@ -472,7 +499,7 @@ function switchTab(tab){
  if(tab==='layout')renderNavOrder();
 }
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
- function updateAllSelects(){
+function updateAllSelects(){
  const ids=['edit-room','new-choice-target','bg-room','audio-room','start-room'];
  ids.forEach(id=>{
   const s=$(id),old=s.value;s.replaceChildren();
@@ -659,8 +686,7 @@ function testBranchMusic(){
  if(!b?.music){alert('У цій гілці не задано музику.');return}
  playSound(b.music,b.volume??35,'preview-branch:'+selectedBranch);
 }
-
-function renderAdmins(){
+ function renderAdmins(){
  const box=$('admin-list');box.replaceChildren();
  const owner=document.createElement('div');owner.className='room-item';
  owner.textContent='Власник · Telegram ID '+OWNER_ID+' · повний доступ';box.appendChild(owner);
@@ -680,52 +706,111 @@ function addAdmin(){
  $('new-admin-id').value='';markDirty();saveLocal();renderAdmins();
 }
 
-/* ЕКСПОРТ: спочатку пробує системне меню Android,
-   далі — завантаження через браузер, потім текстовий резерв. */
+/* ЕКСПОРТ ЧЕРЕЗ МОДАЛЬНЕ ВІКНО */
 async function exportStory(){
  if(!isAdmin)return;
- if(dirty&&!saveLocal())return;
- const json=JSON.stringify(story,null,2);
- const blob=new Blob([json],{type:'application/json'});
- const file=new File([blob],'story.json',{type:'application/json'});
- try{
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'Резервна копія історії'});
-   $('save-status').textContent='Файл передано в системне меню Android';
-   return;
+
+ // Підхоплюємо незбережені поля відкритої кімнати.
+ if(!$('editor').classList.contains('hidden') && activeTab==='rooms'){
+  const id=$('edit-room').value;
+  if(story.rooms[id]){
+   Object.assign(story.rooms[id],currentDraft());
   }
- }catch(e){
-  if(e.name==='AbortError')return;
-  console.warn('Системне передавання недоступне',e);
  }
- try{
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download='story.json';a.style.display='none';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
-  $('save-status').textContent='Експорт запущено. Перевір завантаження браузера.';
-  return;
- }catch(e){console.warn('Завантаження не спрацювало',e)}
- showExportFallback(json);
+
+ // Зберігаємо локальну чернетку, якщо є зміни.
+ if(dirty){
+  if(!saveLocal())return;
+ }
+
+ const json=JSON.stringify(story,null,2);
+ showExportModal(json);
 }
-function showExportFallback(json){
- let box=$('export-fallback');
- if(!box){
-  box=document.createElement('section');box.id='export-fallback';
-  box.className='panel';
-  box.innerHTML='<h3>Резервний експорт</h3><p class="muted small">Скопіюй JSON і збережи його у файл story.json.</p><textarea id="export-json" spellcheck="false"></textarea><div class="actions"><button class="primary" id="copy-export">Скопіювати весь JSON</button><button id="close-export">Закрити</button></div>';
-  $('tab-save').appendChild(box);
+
+function showExportModal(json){
+ let overlay=$('export-modal');
+
+ if(!overlay){
+  overlay=document.createElement('div');
+  overlay.id='export-modal';
+  overlay.className='export-overlay';
+
+  overlay.innerHTML=`
+   <div class="export-dialog">
+    <button class="export-close" id="export-close" aria-label="Закрити">×</button>
+    <h3>Резервна копія проєкту</h3>
+    <p class="export-hint">
+     Скопіюй усю історію. Потім встав її замість старого вмісту файлу story.json на GitHub.
+    </p>
+    <textarea id="export-json" readonly spellcheck="false"></textarea>
+    <button class="primary export-copy" id="copy-export">
+     Копіювати все
+    </button>
+    <p class="export-hint" id="export-message">
+     Після успішного копіювання вікно закриється автоматично.
+    </p>
+   </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  $('export-close').onclick=()=>overlay.remove();
+
+  overlay.addEventListener('click',e=>{
+   if(e.target===overlay)overlay.remove();
+  });
+
   $('copy-export').onclick=async()=>{
-   const value=$('export-json').value;
-   try{await navigator.clipboard.writeText(value);alert('JSON скопійовано.')}
-   catch(e){$('export-json').focus();$('export-json').select();try{document.execCommand('copy');alert('Спробу копіювання виконано.')}catch(err){alert('Виділи текст і скопіюй вручну.')}}
+   const field=$('export-json');
+   const message=$('export-message');
+   const button=$('copy-export');
+   const value=field.value;
+
+   button.disabled=true;
+   message.textContent='Копіювання...';
+
+   let copied=false;
+
+   // Основний спосіб — системний буфер обміну.
+   try{
+    if(navigator.clipboard?.writeText){
+     await navigator.clipboard.writeText(value);
+     copied=true;
+    }
+   }catch(e){
+    console.warn('Clipboard API недоступний',e);
+   }
+
+   // Резервний спосіб для Telegram WebView та браузерів.
+   if(!copied){
+    try{
+     field.focus();
+     field.select();
+     field.setSelectionRange(0,field.value.length);
+     copied=document.execCommand('copy');
+    }catch(e){
+     console.warn('Резервне копіювання не спрацювало',e);
+    }
+   }
+
+   if(copied){
+    overlay.remove();
+    $('save-status').textContent=
+     'JSON скопійовано. Можна вставляти у story.json на GitHub.';
+   }else{
+    button.disabled=false;
+    field.focus();
+    field.select();
+    message.textContent=
+     'Автоматичне копіювання не спрацювало. Текст виділено — скопіюй його вручну.';
+   }
   };
-  $('close-export').onclick=()=>box.remove();
  }
+
  $('export-json').value=json;
- box.scrollIntoView({behavior:'smooth',block:'start'});
- $('save-status').textContent='Відкрито резервний спосіб експорту';
+ $('export-message').textContent=
+  'Після успішного копіювання вікно закриється автоматично.';
+ $('copy-export').disabled=false;
 }
 
 function importStory(){$('import-file').click()}
