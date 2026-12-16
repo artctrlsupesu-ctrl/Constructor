@@ -1,736 +1,833 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Dark Fantasy Builder</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-        body, html { height: 100%; width: 100%; overflow: hidden; background: #09090b; color: #f4f4f5; }
-        #game-screen { height: 100%; width: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; background-size: cover; background-position: center; transition: background 0.4s ease; position: relative; }
-        #overlay { position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.88) 100%); z-index: 1; pointer-events: none; }
-        .content-wrap { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; justify-content: space-between; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 38px; flex-wrap: wrap; }
-        .staff-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-        .badge { background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.15); padding: 6px 10px; border-radius: 20px; font-size: 12px; color: #d4d4d8; }
-        .btn-top { background: #d97706; color: #fff; border: none; padding: 7px 11px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-        .btn-tree { background: #7c3aed; color: #fff; border: none; padding: 7px 11px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-        .btn-eye { background: rgba(39, 39, 42, 0.85); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 7px 10px; border-radius: 20px; font-size: 12px; }
-        .btn-sound { background: rgba(0,0,0,0.65); color: #e4e4e7; border: 1px solid rgba(255,255,255,0.2); padding: 7px 10px; border-radius: 20px; font-size: 12px; }
-        #restore-staff-btn { display: none; position: fixed; top: 10px; right: 10px; z-index: 5; background: rgba(0,0,0,0.35); color: rgba(255,255,255,0.4); border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 15px; }
-        .bottom-area { display: flex; flex-direction: column; gap: 12px; width: 100%; }
-        .story-box { background: rgba(12, 12, 15, 0.85); backdrop-filter: blur(10px); padding: 18px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.12); max-height: 52vh; overflow-y: auto; font-size: 17px; line-height: 1.55; white-space: pre-wrap; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
-        .choices-box { display: flex; flex-direction: column; gap: 9px; max-height: 32vh; overflow-y: auto; }
-        .choice-btn { background: rgba(24, 24, 27, 0.92); color: #f4f4f5; border: 1px solid rgba(217, 119, 6, 0.5); padding: 14px 16px; border-radius: 12px; font-size: 16px; font-weight: 600; text-align: left; }
-        .choice-btn:active { background: #d97706; color: #000; }
-        .modal-win { display: none; position: fixed; inset: 0; background: #121215; z-index: 20; padding: 16px; overflow-y: auto; flex-direction: column; gap: 12px; }
-        .modal-win.active { display: flex; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #27272a; padding-bottom: 10px; }
-        .modal-header h2 { font-size: 18px; color: #f59e0b; }
-        .acc-block { background: #1c1c21; border-radius: 12px; border: 1px solid #2e2e36; overflow: hidden; }
-        .acc-head { padding: 12px 14px; background: #232329; font-weight: bold; font-size: 14px; color: #e4e4e7; display: flex; justify-content: space-between; align-items: center; }
-        .acc-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-        .acc-block.collapsed .acc-body { display: none; }
-        .lbl { font-size: 12px; color: #a1a1aa; margin-bottom: -4px; }
-        input, textarea, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #3f3f46; background: #121215; color: #fff; font-size: 15px; }
-        textarea { height: 150px; line-height: 1.45; }
-        .row { display: flex; gap: 8px; }
-        .presets-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-        .preset-btn { padding: 10px; border-radius: 8px; border: 1px solid #3f3f46; color: #fff; font-size: 13px; font-weight: bold; text-align: center; text-shadow: 0 1px 3px #000; }
-        .btn-save { background: #16a34a; color: #fff; font-weight: bold; border: none; padding: 14px; border-radius: 10px; font-size: 15px; }
-        .btn-sec { background: #3f3f46; color: #fff; border: none; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; }
-        .btn-del { background: #dc2626; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; }
-        .list-item { background: #121215; padding: 10px; border-radius: 8px; border: 1px solid #2e2e36; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-        .tree-node { background: #1c1c21; border: 1px solid #2e2e36; border-radius: 10px; overflow: hidden; }
-        .tree-title { padding: 12px; background: #232329; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; }
-        .tree-children { display: none; padding: 10px 12px; background: #151518; border-top: 1px solid #2e2e36; flex-direction: column; gap: 8px; }
-        .tree-node.open .tree-children { display: flex; }
-        .tree-branch { padding-left: 12px; border-left: 2px solid #d97706; font-size: 13px; color: #d4d4d8; display: flex; justify-content: space-between; align-items: center; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мандрівник</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+:root {
+  --bg:#101214;
+  --panel:#1b2024;
+  --text:#eee8dc;
+  --muted:#aaa49a;
+  --accent:#c49b5b;
+  --border:#343a3e;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Georgia,serif;
+  line-height:1.6;
+}
+button,input,textarea,select { font:inherit; }
+button {
+  background:#292f33;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px 14px;
+  cursor:pointer;
+}
+button:active { transform:scale(.98); }
+button.primary {
+  background:#72552e;
+  border-color:#a17a43;
+}
+button.danger { color:#ff9b91; }
+button:disabled { opacity:.4; }
+header {
+  padding:18px 16px;
+  border-bottom:1px solid var(--border);
+  text-align:center;
+}
+header h1 {
+  margin:0;
+  color:var(--accent);
+  font-size:25px;
+  letter-spacing:2px;
+}
+header small { color:var(--muted); }
+main {
+  max-width:760px;
+  margin:auto;
+  padding:18px 14px 60px;
+}
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px;
+  margin-bottom:15px;
+}
+.location {
+  color:var(--accent);
+  font-size:13px;
+  letter-spacing:1px;
+  margin-bottom:10px;
+}
+h2 { margin:5px 0 15px; line-height:1.3; }
+.story-text {
+  white-space:pre-wrap;
+  font-size:18px;
+  line-height:1.75;
+}
+.choices {
+  display:grid;
+  gap:10px;
+  margin-top:20px;
+}
+.choice {
+  width:100%;
+  text-align:left;
+  padding:14px;
+}
+.muted { color:var(--muted); }
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:15px;
+}
+input,textarea,select {
+  width:100%;
+  padding:11px;
+  margin:5px 0 14px;
+  background:#101416;
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:7px;
+}
+textarea { min-height:130px; resize:vertical; }
+label {
+  display:block;
+  color:var(--muted);
+  font-size:14px;
+}
+.hidden { display:none !important; }
+.room-item {
+  border:1px solid var(--border);
+  padding:12px;
+  border-radius:8px;
+  margin:8px 0;
+}
+.room-item button { margin:4px 3px 0 0; }
+hr { border:0; border-top:1px solid var(--border); margin:18px 0; }
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:20px;
+}
+</style>
 </head>
+
 <body>
-<button id="restore-staff-btn" onclick="toggleViewerMode(false)">🛠</button>
-<div id="game-screen">
-    <div id="overlay"></div>
-    <div class="content-wrap">
-        <div class="top-bar">
-            <div class="staff-controls" id="staff-panel" style="display: none;">
-                <span class="badge" id="room-badge">Брама</span>
-                <button class="btn-top" id="btn-open-builder" onclick="openBuilder()">🛠 Редактор</button>
-                <button class="btn-tree" onclick="openTree()">🗂 Дерево БД</button>
-                <button class="btn-eye" onclick="toggleViewerMode(true)">👁 Глядач</button>
-            </div>
-            <button class="btn-sound" id="sound-toggle" onclick="toggleAmbient()">🔇 Звук</button>
-        </div>
-        <div class="bottom-area">
-            <div class="story-box" id="story-text">Завантаження...</div>
-            <div class="choices-box" id="choices-container"></div>
-        </div>
-    </div>
-</div>
-<div id="tree-modal" class="modal-win">
-    <div class="modal-header">
-        <h2>🗂 Дерево кімнат (БД)</h2>
-        <button class="btn-sec" onclick="closeTree()">✖ Закрити</button>
-    </div>
-    <div id="tree-stats" style="font-size: 13px; color: #a1a1aa;">Натисни на кімнату, щоб побачити її переходи:</div>
-    <div id="tree-container" style="display: flex; flex-direction: column; gap: 8px;"></div>
-</div>
+<header>
+  <h1>МАНДРІВНИК</h1>
+  <small>Історія, що розгалужується</small>
+</header>
 
-<div id="builder-modal" class="modal-win">
-    <div class="modal-header">
-        <h2>🛠 Конструктор кімнати</h2>
-        <button class="btn-sec" onclick="closeBuilder()">✖ Готово</button>
+<main>
+  <section id="loading" class="panel">
+    Завантаження...
+  </section>
+
+  <section id="reader" class="hidden">
+    <div class="panel">
+      <div class="location" id="location"></div>
+      <h2 id="room-title"></h2>
+      <div class="story-text" id="room-text"></div>
+      <div class="choices" id="choices"></div>
     </div>
-    <div class="acc-block">
-        <div class="acc-head" onclick="this.parentElement.classList.toggle('collapsed')"><span>1. Поточна кімната</span><span>▼</span></div>
-        <div class="acc-body">
-            <div class="lbl">Обери кімнату:</div>
-            <div class="row">
-                <div id="room-select-wrap" style="flex:1;"></div>
-                <button class="btn-sec" onclick="createNewRoom()">+ Нова</button>
-            </div>
-            <div class="lbl">Назва цієї кімнати:</div>
-            <input type="text" id="edit-room-name">
-        </div>
+
+    <div class="actions">
+      <button onclick="goBack()">← Назад</button>
+      <button onclick="openTree()">Карта переходів</button>
+      <button onclick="toggleSound()" id="sound-button">Звук: вимкнено</button>
     </div>
-    <div class="acc-block">
-        <div class="acc-head" onclick="this.parentElement.classList.toggle('collapsed')"><span>2. Текст події</span><span>▼</span></div>
-        <div class="acc-body"><textarea id="edit-text"></textarea></div>
+  </section>
+
+  <section id="tree" class="panel hidden">
+    <h2>Карта переходів</h2>
+    <div id="tree-list"></div>
+    <button onclick="closeTree()">Повернутися</button>
+  </section>
+
+  <section id="editor" class="hidden">
+    <div class="panel">
+      <h2>Редактор історії</h2>
+      <p class="muted">Створюй кімнати, змінюй текст і налаштовуй переходи.</p>
+
+      <label>Вибрати кімнату</label>
+      <select id="edit-room" onchange="loadRoom()"></select>
+
+      <label>Назва кімнати</label>
+      <input id="edit-name" placeholder="Назва">
+
+      <label>Розташування</label>
+      <input id="edit-location" placeholder="Наприклад: Станція → Верхні поверхи">
+
+      <label>Текст історії</label>
+      <textarea id="edit-text" placeholder="Текст кімнати"></textarea>
+
+      <label>Фонове зображення (URL, необов'язково)</label>
+      <input id="edit-bg" placeholder="https://...">
+
+      <label>Звук (URL, необов'язково)</label>
+      <input id="edit-sound" placeholder="https://...">
+
+      <hr>
+      <h3>Переходи з цієї кімнати</h3>
+      <div id="edit-choices"></div>
+
+      <label>Текст нового переходу</label>
+      <input id="new-choice-text" placeholder="Наприклад: Відкрити двері">
+
+      <label>Куди веде перехід</label>
+      <select id="new-choice-target"></select>
+
+      <button class="primary" onclick="addChoice()">Додати перехід</button>
+
+      <hr>
+      <div class="actions">
+        <button class="primary" onclick="saveRoom()">Зберегти кімнату</button>
+        <button onclick="createRoom()">Створити кімнату</button>
+        <button class="danger" onclick="deleteRoom()">Видалити кімнату</button>
+      </div>
     </div>
-    <div class="acc-block">
-        <div class="acc-head" onclick="this.parentElement.classList.toggle('collapsed')"><span>3. Фон та Звук</span><span>▼</span></div>
-        <div class="acc-body">
-            <div class="presets-grid">
-                <div class="preset-btn" style="background: linear-gradient(135deg, #090d16, #1e1b4b, #000000);" onclick="setPresetBg('linear-gradient(135deg, #090d16, #1e1b4b, #000000)')">🌑 Нічна безодня</div>
-                <div class="preset-btn" style="background: linear-gradient(135deg, #2a0808, #450a0a, #09090b);" onclick="setPresetBg('linear-gradient(135deg, #2a0808, #450a0a, #09090b)')">🩸 Кривавий вівтар</div>
-                <div class="preset-btn" style="background: linear-gradient(135deg, #051b14, #064e3b, #020617);" onclick="setPresetBg('linear-gradient(135deg, #051b14, #064e3b, #020617)')">🌲 Проклятий ліс</div>
-                <div class="preset-btn" style="background: linear-gradient(135deg, #1c1917, #44403c, #0c0a09);" onclick="setPresetBg('linear-gradient(135deg, #1c1917, #44403c, #0c0a09)')">🏰 Старі катакомби</div>
-            </div>
-            <div class="lbl">Посилання на картинку або колір:</div>
-            <input type="text" id="edit-bg" placeholder="https://... або #121212">
-            <div class="lbl">Звук кімнати:</div>
-            <div id="sound-select-wrap"></div>
-        </div>
+
+    <div class="panel">
+      <h3>Керування історією</h3>
+      <div class="actions">
+        <button class="primary" onclick="exportStory()">Експортувати JSON</button>
+        <button onclick="document.getElementById('import-file').click()">Імпортувати JSON</button>
+        <button onclick="returnToReader()">До читання</button>
+      </div>
+      <input type="file" id="import-file" accept=".json,application/json"
+             class="hidden" onchange="importStory(event)">
+      <p class="muted">Експорт створює резервну копію історії. Імпорт замінює поточну історію.</p>
     </div>
-    <div class="acc-block">
-        <div class="acc-head" onclick="this.parentElement.classList.toggle('collapsed')"><span>4. Кнопки переходів (куди веде)</span><span>▼</span></div>
-        <div class="acc-body">
-            <div id="edit-choices-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-            <div class="lbl">Текст на кнопці:</div>
-            <input type="text" id="new-btn-text" placeholder="Наприклад: Відкрити двері">
-            <div class="lbl">Куди веде кнопка:</div>
-            <div id="target-select-wrap"></div>
-            <button class="btn-sec" onclick="addChoiceToRoom()">+ Додати перехід</button>
-        </div>
-    </div>
-    <div class="acc-block collapsed">
-        <div class="acc-head" onclick="this.parentElement.classList.toggle('collapsed')"><span>5. Команда (Адміни та Модери)</span><span>▼</span></div>
-        <div class="acc-body">
-            <div id="roles-list" style="display:flex; flex-direction:column; gap:6px;"></div>
-            <div class="lbl">Telegram ID (з @userinfobot):</div>
-            <input type="number" id="new-staff-id" placeholder="123456789">
-            <div id="role-select-wrap"></div>
-            <button class="btn-sec" onclick="addStaffMember()">+ Додати</button>
-        </div>
-    </div>
-    <button class="btn-save" onclick="saveCurrentRoom()">💾 Зберегти кімнату</button>
-    <button class="btn-sec" onclick="exportCode()">📋 Скопіювати код гри</button>
-</div>
+  </section>
+
+  <section id="admin-error" class="panel hidden">
+    <h2>Доступ заборонено</h2>
+    <p>Редактор доступний лише власнику.</p>
+    <button onclick="returnToReader()">Повернутися</button>
+  </section>
+
+  <div class="actions" id="admin-controls" style="justify-content:center">
+    <button id="editor-button" class="primary hidden" onclick="openEditor()">
+      Відкрити редактор
+    </button>
+  </div>
+</main>
+
+<footer>МАНДРІВНИК</footer>
 
 <script>
+"use strict";
+
+/* НАЛАШТУВАННЯ ВЛАСНИКА */
 const OWNER_ID = 620437488;
-let defaultRoles = { admins: [OWNER_ID], mods: [] };
-let roles = defaultRoles;
-try {
-    const sr = localStorage.getItem('my_tg_roles');
-    if (sr) {
-        const savedRoles = JSON.parse(sr);
-        roles = {
-            admins: Array.isArray(savedRoles.admins) ? savedRoles.admins : [OWNER_ID],
-            mods: Array.isArray(savedRoles.mods) ? savedRoles.mods : []
-        };
-    }
-} catch (e) {
-    roles = defaultRoles;
+
+/* TELEGRAM */
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
 }
 
-let userRole = 'viewer';
-function checkAdminAuth() {
-    try {
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.ready();
-            window.Telegram.WebApp.expand();
-            const user = window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
-            if (user && user.id) {
-                const uid = Number(user.id);
-                if (uid === OWNER_ID || roles.admins.includes(uid)) userRole = 'admin';
-                else if (roles.mods.includes(uid)) userRole = 'mod';
-            }
-        }
-    } catch (e) {}
-    if (userRole === 'admin' || userRole === 'mod') {
-        document.getElementById('staff-panel').style.display = 'flex';
-        if (userRole === 'mod') document.getElementById('btn-open-builder').style.display = 'none';
-    }
-}
+/* ПЕРЕВІРКА ДОСТУПУ */
+const telegramUserId = tg?.initDataUnsafe?.user?.id;
+const isAdmin = Number(telegramUserId) === OWNER_ID;
 
-let defaultStory = {
-    "r1": { "name": "1. Брама Цитаделі", "bg": "linear-gradient(135deg, #090d16, #1e1b4b, #000000)", "sound": "wind", "text": "Чорні шпилі Покинутої Цитаделі впираються в мертве небо. Важка залізна брама прочинена, а зсередини тягне холодом склепу.", "choices": [ { "text": "Увійти у Головний Хол", "target": "r2" }, { "text": "Обійти стіну до Проклятого Саду", "target": "r3" } ] },
-    "r2": { "name": "2. Головний Хол", "bg": "linear-gradient(135deg, #1c1917, #44403c, #0c0a09)", "sound": "dungeon", "text": "Величезна зала з розбитими колонами. По центру зяє провал у підземелля, а праворуч видніються двері бібліотеки.", "choices": [ { "text": "Зайти в Залу Тіней (бібліотека)", "target": "r4" }, { "text": "Спуститися в Сирі Катакомби", "target": "r5" }, { "text": "Повернутися до Брами", "target": "r1" } ] },
-    "r3": { "name": "3. Проклятий Сад", "bg": "linear-gradient(135deg, #051b14, #064e3b, #020617)", "sound": "wind", "text": "Скручені чорні дерева шепочуть на вітрі. Серед коріння світиться старий кам'яний колодязь.", "choices": [ { "text": "Зазирнути у Колодязь Душ", "target": "r6" }, { "text": "Повернутися до Брами", "target": "r1" } ] },
-    "r4": { "name": "4. Зала Тіней", "bg": "linear-gradient(135deg, #090d16, #1e1b4b, #000000)", "sound": "ritual", "text": "Тисячі зотлілих фоліантів вкриті пилом віків. На пюпітрі розгорнуто книгу з картою таємного ходу.", "choices": [ { "text": "Піти таємним ходом до Вівтаря", "target": "r7" }, { "text": "Вийти в Головний Хол", "target": "r2" } ] },
-    "r5": { "name": "5. Сирі Катакомби", "bg": "linear-gradient(135deg, #1c1917, #44403c, #0c0a09)", "sound": "dungeon", "text": "Вода капає зі стелі. У нішах стін лежать стародавні кістки, а попереду чути брязкіт ланцюгів.", "choices": [ { "text": "Іти на звук у Темну Скарбницю", "target": "r8" }, { "text": "Піднятися в Головний Хол", "target": "r2" } ] },
-    "r6": { "name": "6. Колодязь Душ", "bg": "linear-gradient(135deg, #051b14, #064e3b, #020617)", "sound": "ritual", "text": "З глибини колодязя піднімається синій туман. Тіні минулих мандрівників вказують на сходи до вежі.", "choices": [ { "text": "Піднятися на Вежу Ворона", "target": "r9" }, { "text": "Відійти в Проклятий Сад", "target": "r3" } ] },
-    "r7": { "name": "7. Кривавий Вівтар", "bg": "linear-gradient(135deg, #2a0808, #450a0a, #09090b)", "sound": "ritual", "text": "Кам'яний вівтар потемнів від часу. Над ним висить масивний ключ із чорного заліза.", "choices": [ { "text": "Взяти ключ і йти до Тронного Залу", "target": "r10" }, { "text": "Повернутися в Залу Тіней", "target": "r4" } ] },
-    "r8": { "name": "8. Темна Скарбниця", "bg": "linear-gradient(135deg, #1c1917, #44403c, #0c0a09)", "sound": "dungeon", "text": "Розбиті скрині та розсипані старі монети. У кутку стоїть гвинтова драбина вгору.", "choices": [ { "text": "Піднятися до Тронного Залу", "target": "r10" }, { "text": "Назад у Катакомби", "target": "r5" } ] },
-    "r9": { "name": "9. Вежа Ворона", "bg": "linear-gradient(135deg, #090d16, #1e1b4b, #000000)", "sound": "wind", "text": "З висоти вежі видно всю прокляту долину. Величезний чорний ворон пильно дивиться на тебе.", "choices": [ { "text": "Спуститися містком у Тронний Зал", "target": "r10" }, { "text": "Спуститися до Колодязя", "target": "r6" } ] },
-    "r10": { "name": "10. Тронний Зал Безодні", "bg": "linear-gradient(135deg, #2a0808, #450a0a, #09090b)", "sound": "ritual", "text": "Ти дістався серця Цитаделі. На обсидіановому троні лежить корона забутого короля. Твоя подорож завершується тут.", "choices": [ { "text": "🔄 Почати шлях заново (до Брами)", "target": "r1" } ] }
+/* ПОЧАТКОВА ІСТОРІЯ */
+const defaultStory = {
+  start: "r1",
+  rooms: {
+    r1: {
+      name: "Брама Цитаделі",
+      location: "Цитадель → Зовнішня брама",
+      text: "Перед тобою височіє стара брама. За нею починається невідомий шлях.\n\nТи можеш увійти всередину або оглянути територію навколо.",
+      bg: "",
+      sound: "",
+      choices: [
+        { text: "Увійти до Цитаделі", target: "r2" },
+        { text: "Обійти браму", target: "r3" }
+      ]
+    },
+    r2: {
+      name: "Головний Хол",
+      location: "Цитадель → Внутрішні приміщення",
+      text: "Просторий хол зустрічає тебе холодною тишею. На підлозі видно сліди, що ведуть у різні боки.",
+      bg: "",
+      sound: "",
+      choices: [
+        { text: "Піти до зали", target: "r4" },
+        { text: "Спуститися вниз", target: "r5" },
+        { text: "Повернутися до брами", target: "r1" }
+      ]
+    },
+    r3: {
+      name: "Проклятий Сад",
+      location: "Цитадель → Зовнішня територія",
+      text: "Сад заріс густими рослинами. Серед гілок видніється старий кам'яний колодязь.",
+      bg: "",
+      sound: "",
+      choices: [
+        { text: "Підійти до колодязя", target: "r6" },
+        { text: "Повернутися до брами", target: "r1" }
+      ]
+    },
+    r4: {
+      name: "Зала Тіней",
+      location: "Цитадель → Верхні приміщення",
+      text: "Довга зала губиться в темряві. Десь попереду чути слабкий звук.",
+      bg: "",
+      sound: "",
+      choices: [
+        { text: "Йти на звук", target: "r7" },
+        { text: "Повернутися до холу", target: "r2" }
+      ]
+    },
+    r5: {
+      name: "Сирі Катакомби",
+      location: "Цитадель → Підземелля",
+      text: "Вологі стіни вкриті старими написами. Повітря стає важчим.",
+      bg: "",
+      sound: "",
+      choices: [
+        { text: "Дослідити скарбницю", target: "r8" },
+        { text: "Повернутися нагору", target: "r2" }
+      ]
+    },
+    r6: {
+      name: "Колодязь Душ",
+      location: "Сад → Старий колодязь",
+      text: "З глибини колодязя долинає ледь чутний шепіт.",
+      bg: "",
+      sound: "",
+      choices: [
+        { text: "Зазирнути всередину", target: "r9" },
+        { text: "Повернутися до саду", target: "r3" }
+      ]
+    },
+    r7: {
+      name: "Кривавий Вівтар",
+      location: "Цитадель → Зала Тіней",
+      text: "У центрі приміщення стоїть старий вівтар.",
+      bg: "",
+      sound: "",
+      choices: [
+        { text: "Пройти далі", target: "r10" },
+        { text: "Повернутися", target: "r4" }
+      ]
+    },
+    r8: {
+      name: "Темна Скарбниця",
+      location: "Цитадель → Підземелля",
+      text: "Серед пилу лежать речі, яких ніхто не торкався багато років.",
+      bg: "",
+      sound: "",
+      choices: [
+        { text: "Продовжити шлях", target: "r10" },
+        { text: "Повернутися", target: "r5" }
+      ]
+    },
+    r9: {
+      name: "Вежа Ворона",
+      location: "Сад → Вежа",
+      text: "Вузькі сходи ведуть угору. На вершині сидить чорний птах.",
+      bg: "",
+      sound: "",
+      choices: [
+        { text: "Піднятися вище", target: "r10" },
+        { text: "Повернутися", target: "r6" }
+      ]
+    },
+    r10: {
+      name: "Тронний Зал Безодні",
+      location: "Цитадель → Центральна зала",
+      text: "Перед тобою величезний тронний зал. У його центрі стоїть порожній трон.",
+      bg: "",
+      sound: "",
+      choices: [
+        { text: "Повернутися до початку", target: "r1" }
+      ]
+    }
+  }
 };
 
-// Завантаження збережених даних або стартової історії
-let story = defaultStory;
-let currentRoomId = 'r1';
-try {
-    const savedStory = localStorage.getItem('my_tg_story_10');
-    if (savedStory) {
-        const parsedStory = JSON.parse(savedStory);
-        if (parsedStory && typeof parsedStory === 'object' && Object.keys(parsedStory).length) {
-            story = parsedStory;
-        }
+/* ЗАВАНТАЖЕННЯ ДАНИХ */
+const STORAGE_KEY = "mandrivnyk_story_v1";
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function validStory(data) {
+  if (!data || typeof data !== "object") return false;
+  if (!data.rooms || typeof data.rooms !== "object") return false;
+  if (!data.start || !data.rooms[data.start]) return false;
+
+  for (const room of Object.values(data.rooms)) {
+    if (!room || typeof room.name !== "string") return false;
+    if (!Array.isArray(room.choices)) return false;
+
+    for (const choice of room.choices) {
+      if (!choice || typeof choice.text !== "string") return false;
+      if (!data.rooms[choice.target]) return false;
     }
-} catch (e) {
-    story = defaultStory;
+  }
+  return true;
 }
-if (!story.r1) story = defaultStory;
 
-// Відображення кімнати читачеві"new-btn-text" placeholder="Наприклад: Відкрити двері">
-            <div class="lbl">Куди веде кнопка:</div>
-            <div id="target-select-wrap"></div>
-            <button class="btn-sec" onclick="addChoiceToRoom()">+ Додати перехід</button>
-        </div>
-    </div>
-    <div class="acc-block collapsed">
-        <div class="acc-head" onclick="this.parentElement.classList.toggle('collapsed')"><span>5. Команда (Адміни та Модери)</span><span>▼</span></div>
-        <div class="acc-body">
-            <div id="roles-list" style="display:flex; flex-direction:column; gap:6px;"></div>
-            <div class="lbl">Telegram ID (з @userinfobot):</div>
-            <input type="number" id="new-staff-id" placeholder="123456789">
-            <div id="role-select-wrap"></div>
-            <button class="btn-sec" onclick="addStaffMember()">+ Додати</button>
-        </div>
-    </div>
-    <button class="btn-save" onclick="saveCurrentRoom()">💾 Зберегти кімнату</button>
-    <button class="btn-sec" onclick="exportCode()">📋 Скопіювати код гри</button>
-</div>
-
-<script>
-const OWNER_ID = 620437488;
-let defaultRoles = { admins:, mods: [] };
-let roles = defaultRoles;
-try { const sr = localStorage.getItem('my_tg_roles'); if (sr) roles = JSON.parse(sr); } catch (e) {}
-
-let userRole = 'viewer';
-function checkAdminAuth() {
-    try {
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.ready();
-            window.Telegram.WebApp.expand();
-            const user = window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
-            if (user && user.id) {
-                const uid = Number(user.id);
-                if (uid === OWNER_ID || roles.admins.includes(uid)) userRole = 'admin';
-                else if (roles.mods.includes(uid)) userRole = 'mod';
-            }
-        }
-    } catch (e) {}
-    if (userRole === 'admin' || userRole === 'mod') {
-        document.getElementById('staff-panel').style.display = 'flex';
-        if (userRole === 'mod') document.getElementById('btn-open-builder').style.display = 'none';
+function loadStory() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (validStory(parsed)) return parsed;
     }
+  } catch (error) {
+    console.error("Помилка завантаження:", error);
+  }
+  return clone(defaultStory);
 }
 
-let defaultStory = {
-    "r1": { "name": "1. Брама Цитаделі", "bg": "linear-gradient(135deg, #090d16, #1e1b4b, #000000)", "sound": "wind", "text": "Чорні шпилі Покинутої Цитаделі впираються в мертве небо. Важка залізна брама прочинена, а зсередини тягне холодом склепу.", "choices": [ { "text": "Увійти у Головний Хол", "target": "r2" }, { "text": "Обійти стіну до Проклятого Саду", "target": "r3" } ] },
-    "r2": { "name": "2. Головний Хол", "bg": "linear-gradient(135deg, #1c1917, #44403c, #0c0a09)", "sound": "dungeon", "text": "Величезна зала з розбитими колонами. По центру зяє провал у підземелля, а праворуч видніються двері бібліотеки.", "choices": [ { "text": "Зайти в Залу Тіней (бібліотека)", "target": "r4" }, { "text": "Спуститися в Сирі Катакомби", "target": "r5" }, { "text": "Повернутися до Брами", "target": "r1" } ] },
-    "r3": { "name": "3. Проклятий Сад", "bg": "linear-gradient(135deg, #051b14, #064e3b, #020617)", "sound": "wind", "text": "Скручені чорні дерева шепочуть на вітрі. Серед коріння світиться старий кам'яний колодязь.", "choices": [ { "text": "Зазирнути у Колодязь Душ", "target": "r6" }, { "text": "Повернутися до Брами", "target": "r1" } ] },
-    "r4": { "name": "4. Зала Тіней", "bg": "linear-gradient(135deg, #090d16, #1e1b4b, #000000)", "sound": "ritual", "text": "Тисячі зотлілих фоліантів вкриті пилом віків. На пюпітрі розгорнуто книгу з картою таємного ходу.", "choices": [ { "text": "Піти таємним ходом до Вівтаря", "target": "r7" }, { "text": "Вийти в Головний Хол", "target": "r2" } ] },
-    "r5": { "name": "5. Сирі Катакомби", "bg": "linear-gradient(135deg, #1c1917, #44403c, #0c0a09)", "sound": "dungeon", "text": "Вода капає зі стелі. У нішах стін лежать стародавні кістки, а попереду чути брязкіт ланцюгів.", "choices": [ { "text": "Іти на звук у Темну Скарбницю", "target": "r8" }, { "text": "Піднятися в Головний Хол", "target": "r2" } ] },
-    "r6": { "name": "6. Колодязь Душ", "bg": "linear-gradient(135deg, #051b14, #064e3b, #020617)", "sound": "ritual", "text": "З глибини колодязя піднімається синій туман. Тіні минулих мандрівників вказують на сходи до вежі.", "choices": [ { "text": "Піднятися на Вежу Ворона", "target": "r9" }, { "text": "Відійти в Проклятий Сад", "target": "r3" } ] },
-    "r7": { "name": "7. Кривавий Вівтар", "bg": "linear-gradient(135deg, #2a0808, #450a0a, #09090b)", "sound": "ritual", "text": "Кам'яний вівтар потемнів від часу. Над ним висить масивний ключ із чорного заліза.", "choices": [ { "text": "Взяти ключ і йти до Тронного Залу", "target": "r10" }, { "text": "Повернутися в Залу Тіней", "target": "r4" } ] },
-    "r8": { "name": "8. Темна Скарбниця", "bg": "linear-gradient(135deg, #1c1917, #44403c, #0c0a09)", "sound": "dungeon", "text": "Розбиті скрині та розсипані старі монети. У кутку стоїть гвинтова драбина вгору.", "choices": [ { "text": "Піднятися до Тронного Залу", "target": "r10" }, { "text": "Назад у Катакомби", "target": "r5" } ] },
-    "r9": { "name": "9. Вежа Ворона", "bg": "linear-gradient(135deg, #090d16, #1e1b4b, #000000)", "sound": "wind", "text": "З висоти вежі видно всю прокляту долину. Величезний чорний ворон пильно дивиться на тебе.", "choices": [ { "text": "Спуститися містком у Тронний Зал", "target": "r10" }, { "text": "Спуститися до Колодязя", "target": "r6" } ] },
-    "r10": { "name": "10. Тронний Зал Безодні", "bg": "linear-gradient(135deg, #2a0808, #450a0a, #09090b)", "sound": "ritual", "text": "Ти дістався серця Цитаделі. На обсидіановому троні лежить корона забутого короля. Твоя подорож завершується тут.", "choices": [ { "text": "🔄 Почати шлях заново (до Брами)", "target": "r1" } ] }
-};
-    function toggleViewerMode(hideStaff) {
-    document.getElementById('staff-panel').style.display = hideStaff ? 'none' : 'flex';
-    document.getElementById('restore-staff-btn').style.display = hideStaff ? 'block' : 'none';
+let story = loadStory();
+let currentRoomId = story.start;
+let historyStack = [];
+let currentAudio = null;
+
+/* ЗБЕРЕЖЕННЯ */
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(story));
+    return true;
+  } catch (error) {
+    alert("Не вдалося зберегти дані: " + error.message);
+    return false;
+  }
 }
 
-function openTree() {
-    const container = document.getElementById('tree-container'); container.innerHTML = '';
-    const keys = Object.keys(story);
-    document.getElementById('tree-stats').innerText = 'Всього кімнат: ' + keys.length;
-    keys.forEach(id => {
-        const room = story[id], node = document.createElement('div'); node.className = 'tree-node';
-        const title = document.createElement('div'); title.className = 'tree-title';
-        title.innerHTML = '<span>' + (room.name || id) + ' (' + room.choices.length + ')</span><span>▼</span>';
-        title.onclick = () => node.classList.toggle('open');
-        const children = document.createElement('div'); children.className = 'tree-children';
-        if (room.choices.length === 0) { children.innerHTML = '<span>Немає виходів</span>'; }
-        else {
-            room.choices.forEach(ch => {
-                const targetTitle = story[ch.target] ? story[ch.target].name : ch.target;
-                const br = document.createElement('div'); br.className = 'tree-branch';
-                br.innerHTML = '<span>"' + ch.text + '" ➔ <b>' + targetTitle + '</b></span><button class="btn-sec" style="padding:4px 8px;font-size:11px" onclick="jumpFromTree(\'' + ch.target + '\')">Туди</button>';
-                children.appendChild(br);
-            });
-        }
-        const actionsRow = document.createElement('div'); actionsRow.style.cssText = 'margin-top:6px;display:flex;gap:6px';
-        actionsRow.innerHTML = '<button class="btn-sec" style="flex:1" onclick="jumpFromTree(\'' + id + '\')">👁 Відкрити</button>' + (userRole === 'admin' ? '<button class="btn-top" style="flex:1;border-radius:10px" onclick="editFromTree(\'' + id + '\')">✏️ Редагувати</button>' : '');
-        children.appendChild(actionsRow); node.appendChild(title); node.appendChild(children); container.appendChild(node);
-    });
-    document.getElementById('tree-modal').classList.add('active');
-}
-function closeTree() { document.getElementById('tree-modal').classList.remove('active'); }
-function jumpFromTree(id) { closeTree(); renderRoom(id); }
-function editFromTree(id) { closeTree(); currentRoomId = id; openBuilder(); }
-
-function openBuilder() { updateRoomSelects(); loadRoomToEditor(currentRoomId); renderRolesList(); document.getElementById('builder-modal').classList.add('active'); }
-function closeBuilder() { saveCurrentRoom(true); document.getElementById('builder-modal').classList.remove('active'); renderRoom(currentRoomId); }
-
-function updateRoomSelects() {
-    const wrap1 = document.getElementById('room-select-wrap'), wrap2 = document.getElementById('target-select-wrap');
-    wrap1.innerHTML = ''; wrap2.innerHTML = '';
-    const mainSel = document.createElement('select'); mainSel.id = 'room-select'; mainSel.onchange = function() { switchEditRoom(this.value); };
-    const targetSel = document.createElement('select'); targetSel.id = 'new-btn-target';
-    Object.keys(story).forEach(id => {
-        const title = story[id].name || id;
-        const opt1 = document.createElement('option'); opt1.value = id; opt1.innerText = title; if (id === currentRoomId) opt1.selected = true; mainSel.appendChild(opt1);
-        const opt2 = document.createElement('option'); opt2.value = id; opt2.innerText = '➔ ' + title; targetSel.appendChild(opt2);
-    });
-    const newOpt = document.createElement('option'); newOpt.value = '**NEW**'; newOpt.innerText = '➕ Створити нову кімнату...'; targetSel.appendChild(newOpt);
-    wrap1.appendChild(mainSel); wrap2.appendChild(targetSel);
+/* ПЕРЕМИКАННЯ ЕКРАНІВ */
+function showScreen(id) {
+  ["loading", "reader", "tree", "editor", "admin-error"].forEach(name => {
+    document.getElementById(name).classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
 }
 
-function switchEditRoom(id) { saveCurrentRoom(true); currentRoomId = id; loadRoomToEditor(id); }
-function loadRoomToEditor(id) {
-    const data = story[id];
-    document.getElementById('edit-room-name').value = data.name || id;
-    document.getElementById('edit-bg').value = data.bg || '';
-    document.getElementById('edit-text').value = data.text || '';
-    document.getElementById('edit-sound').value = data.sound || 'none';
-    renderEditorChoices();
-}
-function setPresetBg(bgValue) { document.getElementById('edit-bg').value = bgValue; }
-
-function renderEditorChoices() {
-    const list = document.getElementById('edit-choices-list'); list.innerHTML = '';
-    story[currentRoomId].choices.forEach((ch, index) => {
-        const targetName = story[ch.target] ? story[ch.target].name : ch.target;
-        const div = document.createElement('div'); div.className = 'list-item';
-        div.innerHTML = '<div><b>' + ch.text + '</b><br><small style="color:#a1a1aa">Веде в: ' + targetName + '</small></div><button class="btn-del" onclick="removeChoice(' + index + ')">X</button>';
-        list.appendChild(div);
-    });
-}
-
-function addChoiceToRoom() {
-    const text = document.getElementById('new-btn-text').value.trim();
-    let target = document.getElementById('new-btn-target').value;
-    if (!text) return alert('Напиши текст на кнопці!');
-    if (target === '**NEW**') {
-        const newName = prompt('Введи назву нової кімнати:'); if (!newName) return;
-        target = 'r_' + Date.now();
-        story[target] = { name: newName.trim(), bg: 'linear-gradient(135deg, #090d16, #1e1b4b, #000000)', sound: 'dungeon', text: 'Опис кімнати "' + newName.trim() + '"...', choices: [] };
-    }
-    story[currentRoomId].choices.push({ text, target });
-    document.getElementById('new-btn-text').value = ''; updateRoomSelects(); renderEditorChoices();
-}
-function removeChoice(index) { story[currentRoomId].choices.splice(index, 1); renderEditorChoices(); }
-
-function createNewRoom() {
-    const newName = prompt('Введи назву нової кімнати:'); if (!newName) return;
-    saveCurrentRoom(true); const newId = 'r_' + Date.now();
-    story[newId] = { name: newName.trim(), bg: 'linear-gradient(135deg, #090d16, #1e1b4b, #000000)', sound: 'none', text: 'Опис кімнати "' + newName.trim() + '"...', choices: [] };
-    currentRoomId = newId; updateRoomSelects(); loadRoomToEditor(newId);
-}
-
-function renderRolesList() {
-    const list = document.getElementById('roles-list'); list.innerHTML = '';
-    roles.admins.forEach(id => {
-        const div = document.createElement('div'); div.className = 'list-item'; const isOwner = id === OWNER_ID;
-        div.innerHTML = '<span>👑 Адмін: ' + id + (isOwner ? ' (Ти)' : '') + '</span>' + (isOwner ? '' : '<button class="btn-del" onclick="removeStaff(\'admins\',' + id + ')">X</button>');
-        list.appendChild(div);
-    });
-    roles.mods.forEach(id => {
-        const div = document.createElement('div'); div.className = 'list-item';
-        div.innerHTML = '<span>🛡 Модер: ' + id + '</span><button class="btn-del" onclick="removeStaff(\'mods\',' + id + ')">X</button>';
-        list.appendChild(div);
-    });
-}
-function addStaffMember() {
-    const idVal = Number(document.getElementById('new-staff-id').value.trim()), roleType = document.getElementById('new-staff-role').value;
-    if (!idVal) return alert('Введи числовий ID!');
-    if (roleType === 'admin' && !roles.admins.includes(idVal)) roles.admins.push(idVal);
-    if (roleType === 'mod' && !roles.mods.includes(idVal)) roles.mods.push(idVal);
-    document.getElementById('new-staff-id').value = '';
-    try { localStorage.setItem('my_tg_roles', JSON.stringify(roles)); } catch (e) {} renderRolesList();
-}
-function removeStaff(group, id) { roles[group] = roles[group].filter(item => item !== id); try { localStorage.setItem('my_tg_roles', JSON.stringify(roles)); } catch (e) {} renderRolesList(); }
-
-function saveCurrentRoom(silent = false) {
-    if (!story[currentRoomId]) return;
-    const newName = document.getElementById('edit-room-name').value.trim(); if (newName) story[currentRoomId].name = newName;
-    story[currentRoomId].bg = document.getElementById('edit-bg').value.trim();
-    story[currentRoomId].text = document.getElementById('edit-text').value;
-    story[currentRoomId].sound = document.getElementById('edit-sound').value;
-    try { localStorage.setItem('my_tg_story_10', JSON.stringify(story)); } catch (e) {}
-    updateRoomSelects(); if (!silent) alert('✅ Збережено!');
-}
-
-function exportCode() {
-    saveCurrentRoom(true);
-    navigator.clipboard.writeText(JSON.stringify({ roles, story }, null, 4)).then(() => alert('📋 Код скопійовано!'));
-}
-
-renderRoom('r1');
-</script>
-</body>
-</html>
+/* ВІДОБРАЖЕННЯ КІМНАТИ */
 function renderRoom(id) {
-    if (!story[id]) {
-        alert('Кімнату не знайдено: ' + id);
+  const room = story.rooms[id];
+
+  if (!room) {
+    alert("Кімнату не знайдено.");
+    return;
+  }
+
+  currentRoomId = id;
+  showScreen("reader");
+
+  document.getElementById("location").textContent =
+    room.location || "Невідоме місце";
+
+  document.getElementById("room-title").textContent = room.name;
+  document.getElementById("room-text").textContent = room.text || "";
+
+  const readerPanel = document.querySelector("#reader .panel");
+
+  if (room.bg) {
+    readerPanel.style.backgroundImage =
+      `linear-gradient(rgba(15,18,20,.88),rgba(15,18,20,.94)),url("${room.bg}")`;
+    readerPanel.style.backgroundSize = "cover";
+    readerPanel.style.backgroundPosition = "center";
+  } else {
+    readerPanel.style.backgroundImage = "";
+  }
+
+  const choicesBox = document.getElementById("choices");
+  choicesBox.replaceChildren();
+
+  if (!room.choices.length) {
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent = "Тут поки немає доступних переходів.";
+    choicesBox.appendChild(message);
+  }
+
+  room.choices.forEach(choice => {
+    const button = document.createElement("button");
+    button.className = "choice";
+    button.textContent = choice.text;
+    button.addEventListener("click", () => {
+      if (!story.rooms[choice.target]) {
+        alert("Ціль переходу не існує.");
         return;
-    }
-    currentRoomId = id;
-    const room = story[id];
-    document.getElementById('room-badge').innerText = room.name || id;
-    document.getElementById('story-text').innerText = room.text || '';
-    const screen = document.getElementById('game-screen');
-    const bg = room.bg || '#09090b';
-    if (/^https?:\/\//i.test(bg)) {
-        screen.style.backgroundImage = 'url("' + bg.replace(/["\\\\]/g, '') + '")';
-        screen.style.backgroundColor = '#09090b';
+      }
+      historyStack.push(currentRoomId);
+      renderRoom(choice.target);
+    });
+    choicesBox.appendChild(button);
+  });
+
+  stopSound();
+  if (room.sound) playSound(room.sound);
+}
+
+function goBack() {
+  if (!historyStack.length) {
+    renderRoom(story.start);
+    return;
+  }
+  renderRoom(historyStack.pop());
+}
+
+/* ЗВУК */
+function playSound(url) {
+  try {
+    currentAudio = new Audio(url);
+    currentAudio.loop = true;
+    currentAudio.volume = 0.35;
+    currentAudio.play().catch(() => {});
+  } catch (error) {
+    console.warn("Звук недоступний:", error);
+  }
+}
+
+function stopSound() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+}
+
+function toggleSound() {
+  if (currentAudio) {
+    stopSound();
+    document.getElementById("sound-button").textContent = "Звук: вимкнено";
+  } else {
+    const room = story.rooms[currentRoomId];
+    if (room.sound) {
+      playSound(room.sound);
+      document.getElementById("sound-button").textContent = "Звук: увімкнено";
     } else {
-        screen.style.backgroundImage = bg;
+      alert("Для цієї кімнати не задано звуковий файл.");
     }
-
-    const choicesBox = document.getElementById('choices-container');
-    choicesBox.innerHTML = '';
-    (Array.isArray(room.choices) ? room.choices : []).forEach(choice => {
-        const button = document.createElement('button');
-        button.className = 'choice-btn';
-        button.innerText = choice.text || 'Продовжити';
-        button.onclick = () => renderRoom(choice.target);
-        choicesBox.appendChild(button);
-    });
+  }
 }
 
-// У цій версії звукові назви зберігаються в кімнатах,
-// але аудіофайли/відтворення ще не підключені.
-let ambientEnabled = false;
-function toggleAmbient() {
-    ambientEnabled = !ambientEnabled;
-    document.getElementById('sound-toggle').innerText = ambientEnabled ? '🔊 Звук' : '🔇 Звук';
-}
-
-function initBuilderControls() {
-    const soundWrap = document.getElementById('sound-select-wrap');
-    if (soundWrap && !document.getElementById('edit-sound')) {
-        const soundSelect = document.createElement('select');
-        soundSelect.id = 'edit-sound';
-        [
-            ['none', 'Без звуку'],
-            ['wind', 'Вітер'],
-            ['dungeon', 'Підземелля'],
-            ['ritual', 'Ритуал']
-        ].forEach(([value, label]) => {
-            const option = document.createElement('option');
-            option.value = value;
-            option.innerText = label;
-            soundSelect.appendChild(option);
-        });
-        soundWrap.appendChild(soundSelect);
-    }
-
-    const roleWrap = document.getElementById('role-select-wrap');
-    if (roleWrap && !document.getElementById('new-staff-role')) {
-        const roleSelect = document.createElement('select');
-        roleSelect.id = 'new-staff-role';
-        roleSelect.innerHTML = '<option value="admin">Адміністратор</option><option value="mod">Модератор</option>';
-        roleWrap.appendChild(roleSelect);
-    }
-}
-
-function toggleViewerMode(hideStaff) {
-    document.getElementById('staff-panel').style.display = hideStaff ? 'none' : 'flex';
-    document.getElementById('restore-staff-btn').style.display = hideStaff ? 'block' : 'none';
-}
-
+/* КАРТА ПЕРЕХОДІВ */
 function openTree() {
-    const container = document.getElementById('tree-container');
-    container.innerHTML = '';
-    const keys = Object.keys(story);
-    document.getElementById('tree-stats').innerText = 'Всього кімнат: ' + keys.length;
+  const list = document.getElementById("tree-list");
+  list.replaceChildren();
 
-    keys.forEach(id => {
-        const room = story[id], node = document.createElement('div');
-        node.className = 'tree-node';
+  Object.entries(story.rooms).forEach(([id, room]) => {
+    const item = document.createElement("div");
+    item.className = "room-item";
 
-        const title = document.createElement('div');
-        title.className = 'tree-title';
-        title.innerHTML = '<span>' + (room.name || id) + ' (' + room.choices.length + ')</span><span>▼</span>';
-        title.onclick = () => node.classList.toggle('open');
+    const title = document.createElement("strong");
+    title.textContent = room.name;
+    item.appendChild(title);
 
-        const children = document.createElement('div');
-        children.className = 'tree-children';
+    const location = document.createElement("div");
+    location.className = "muted";
+    location.textContent = room.location || "";
+    item.appendChild(location);
 
-        if (room.choices.length === 0) {
-            children.innerHTML = '<span>Немає виходів</span>';
-        } else {
-            room.choices.forEach(ch => {
-                const targetTitle = story[ch.target] ? story[ch.target].name : ch.target;
-                const br = document.createElement('div');
-                br.className = 'tree-branch';
-                br.innerHTML = '<span>"' + ch.text + '" ➔ <b>' + targetTitle + '</b></span><button class="btn-sec" style="padding:4px 8px;font-size:11px" onclick="jumpFromTree(\'' + ch.target + '\')">Туди</button>';
-                children.appendChild(br);
-            });
-        }
-
-        const actionsRow = document.createElement('div');
-        actionsRow.style.cssText = 'margin-top:6px;display:flex;gap:6px';
-        actionsRow.innerHTML = '<button class="btn-sec" style="flex:1" onclick="jumpFromTree(\'' + id + '\')">👁 Відкрити</button>' + (userRole === 'admin' ? '<button class="btn-top" style="flex:1;border-radius:10px" onclick="editFromTree(\'' + id + '\')">✏️ Редагувати</button>' : '');
-        children.appendChild(actionsRow);
-        node.appendChild(title);
-        node.appendChild(children);
-        container.appendChild(node);
+    const button = document.createElement("button");
+    button.textContent = "Перейти";
+    button.addEventListener("click", () => {
+      historyStack = [];
+      renderRoom(id);
     });
+    item.appendChild(button);
 
-    document.getElementById('tree-modal').classList.add('active');
+    list.appendChild(item);
+  });
+
+  showScreen("tree");
 }
 
 function closeTree() {
-    document.getElementById('tree-modal').classList.remove('active');
+  renderRoom(currentRoomId);
 }
 
-function jumpFromTree(id) {
-    closeTree();
-    renderRoom(id);
-}
+/* РЕДАКТОР */
+function openEditor() {
+  if (!isAdmin) {
+    showScreen("admin-error");
+    return;
+  }
 
-function editFromTree(id) {
-    closeTree();
-    currentRoomId = id;
-    openBuilder();
-}
-
-function openBuilder() {
-    initBuilderControls();
-    updateRoomSelects();
-    loadRoomToEditor(currentRoomId);
-    renderRolesList();
-    document.getElementById('builder-modal').classList.add('active');
-}
-
-function closeBuilder() {
-    saveCurrentRoom(true);
-    document.getElementById('builder-modal').classList.remove('active');
-    renderRoom(currentRoomId);
+  updateRoomSelects();
+  loadRoom();
+  showScreen("editor");
 }
 
 function updateRoomSelects() {
-    const wrap1 = document.getElementById('room-select-wrap');
-    const wrap2 = document.getElementById('target-select-wrap');
-    wrap1.innerHTML = '';
-    wrap2.innerHTML = '';
+  const editSelect = document.getElementById("edit-room");
+  const targetSelect = document.getElementById("new-choice-target");
 
-    const mainSel = document.createElement('select');
-    mainSel.id = 'room-select';
-    mainSel.onchange = function() {
-        switchEditRoom(this.value);
-    };
+  editSelect.replaceChildren();
+  targetSelect.replaceChildren();
 
-    const targetSel = document.createElement('select');
-    targetSel.id = 'new-btn-target';
+  Object.entries(story.rooms).forEach(([id, room]) => {
+    const option1 = document.createElement("option");
+    option1.value = id;
+    option1.textContent = room.name + " (" + id + ")";
+    editSelect.appendChild(option1);
 
-    Object.keys(story).forEach(id => {
-        const title = story[id].name || id;
+    const option2 = document.createElement("option");
+    option2.value = id;
+    option2.textContent = room.name + " (" + id + ")";
+    targetSelect.appendChild(option2);
+  });
 
-        const opt1 = document.createElement('option');
-        opt1.value = id;
-        opt1.innerText = title;
-        if (id === currentRoomId) opt1.selected = true;
-        mainSel.appendChild(opt1);
-
-        const opt2 = document.createElement('option');
-        opt2.value = id;
-        opt2.innerText = '➔ ' + title;
-        targetSel.appendChild(opt2);
-    });
-
-    const newOpt = document.createElement('option');
-    newOpt.value = '**NEW**';
-    newOpt.innerText = '➕ Створити нову кімнату...';
-    targetSel.appendChild(newOpt);
-
-    wrap1.appendChild(mainSel);
-    wrap2.appendChild(targetSel);
+  if (story.rooms[currentRoomId]) {
+    editSelect.value = currentRoomId;
+  }
 }
 
-function switchEditRoom(id) {
-    saveCurrentRoom(true);
-    currentRoomId = id;
-    loadRoomToEditor(id);
-}
+function loadRoom() {
+  const id = document.getElementById("edit-room").value;
+  const room = story.rooms[id];
+  if (!room) return;
 
-function loadRoomToEditor(id) {
-    const data = story[id];
-    document.getElementById('edit-room-name').value = data.name || id;
-    document.getElementById('edit-bg').value = data.bg || '';
-    document.getElementById('edit-text').value = data.text || '';
-    document.getElementById('edit-sound').value = data.sound || 'none';
-    renderEditorChoices();
-}
+  document.getElementById("edit-name").value = room.name || "";
+  document.getElementById("edit-location").value = room.location || "";
+  document.getElementById("edit-text").value = room.text || "";
+  document.getElementById("edit-bg").value = room.bg || "";
+  document.getElementById("edit-sound").value = room.sound || "";
 
-function setPresetBg(bgValue) {
-    document.getElementById('edit-bg').value = bgValue;
+  renderEditorChoices();
 }
 
 function renderEditorChoices() {
-    const list = document.getElementById('edit-choices-list');
-    list.innerHTML = '';
+  const id = document.getElementById("edit-room").value;
+  const room = story.rooms[id];
+  const box = document.getElementById("edit-choices");
 
-    story[currentRoomId].choices.forEach((ch, index) => {
-        const targetName = story[ch.target] ? story[ch.target].name : ch.target;
-        const div = document.createElement('div');
-        div.className = 'list-item';
-        div.innerHTML = '<div><b>' + ch.text + '</b><br><small style="color:#a1a1aa">Веде в: ' + targetName + '</small></div><button class="btn-del" onclick="removeChoice(' + index + ')">X</button>';
-        list.appendChild(div);
+  box.replaceChildren();
+  if (!room) return;
+
+  room.choices.forEach((choice, index) => {
+    const row = document.createElement("div");
+    row.className = "room-item";
+
+    const text = document.createElement("div");
+    text.textContent = choice.text;
+    row.appendChild(text);
+
+    const target = document.createElement("small");
+    target.className = "muted";
+    target.textContent =
+      "Перехід до: " + (story.rooms[choice.target]?.name || choice.target);
+    row.appendChild(target);
+
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "Видалити перехід";
+    remove.addEventListener("click", () => {
+      room.choices.splice(index, 1);
+      saveToStorage();
+      renderEditorChoices();
     });
+
+    row.appendChild(remove);
+    box.appendChild(row);
+  });
 }
 
-function addChoiceToRoom() {
-    const text = document.getElementById('new-btn-text').value.trim();
-    let target = document.getElementById('new-btn-target').value;
+/* ЗБЕРЕГТИ КІМНАТУ */
+function saveRoom() {
+  if (!isAdmin) return;
 
-    if (!text) return alert('Напиши текст на кнопці!');
+  const id = document.getElementById("edit-room").value;
+  const room = story.rooms[id];
+  if (!room) return;
 
-    if (target === '**NEW**') {
-        const newName = prompt('Введи назву нової кімнати:');
-        if (!newName) return;
+  const name = document.getElementById("edit-name").value.trim();
 
-        target = 'r_' + Date.now();
-        story[target] = {
-            name: newName.trim(),
-            bg: 'linear-gradient(135deg, #090d16, #1e1b4b, #000000)',
-            sound: 'dungeon',
-            text: 'Опис кімнати "' + newName.trim() + '"...',
-            choices: []
-        };
+  if (!name) {
+    alert("Вкажи назву кімнати.");
+    return;
+  }
+
+  room.name = name;
+  room.location = document.getElementById("edit-location").value.trim();
+  room.text = document.getElementById("edit-text").value;
+  room.bg = document.getElementById("edit-bg").value.trim();
+  room.sound = document.getElementById("edit-sound").value.trim();
+
+  if (saveToStorage()) {
+    updateRoomSelects();
+    document.getElementById("edit-room").value = id;
+    alert("Кімнату збережено.");
+  }
+}
+
+/* ДОДАТИ ПЕРЕХІД */
+function addChoice() {
+  if (!isAdmin) return;
+
+  const id = document.getElementById("edit-room").value;
+  const room = story.rooms[id];
+  const text = document.getElementById("new-choice-text").value.trim();
+  const target = document.getElementById("new-choice-target").value;
+
+  if (!room || !text || !story.rooms[target]) {
+    alert("Заповни текст переходу та вибери кімнату.");
+    return;
+  }
+
+  room.choices.push({ text, target });
+  document.getElementById("new-choice-text").value = "";
+
+  saveToStorage();
+  renderEditorChoices();
+}
+
+/* СТВОРИТИ КІМНАТУ */
+function createRoom() {
+  if (!isAdmin) return;
+
+  let number = 1;
+  while (story.rooms["r" + number]) number++;
+
+  const id = "r" + number;
+
+  story.rooms[id] = {
+    name: "Нова кімната",
+    location: "",
+    text: "",
+    bg: "",
+    sound: "",
+    choices: []
+  };
+
+  saveToStorage();
+  updateRoomSelects();
+  document.getElementById("edit-room").value = id;
+  loadRoom();
+
+  document.getElementById("edit-name").focus();
+}
+
+/* ВИДАЛИТИ КІМНАТУ */
+function deleteRoom() {
+  if (!isAdmin) return;
+
+  const id = document.getElementById("edit-room").value;
+
+  if (id === story.start) {
+    alert("Не можна видалити початкову кімнату.");
+    return;
+  }
+
+  if (!confirm("Видалити цю кімнату та всі переходи до неї?")) return;
+
+  delete story.rooms[id];
+
+  Object.values(story.rooms).forEach(room => {
+    room.choices = room.choices.filter(choice => choice.target !== id);
+  });
+
+  historyStack = historyStack.filter(item => item !== id);
+  currentRoomId = story.start;
+
+  saveToStorage();
+  updateRoomSelects();
+  loadRoom();
+
+  alert("Кімнату видалено.");
+}
+
+/* ЕКСПОРТ */
+function exportStory() {
+  if (!isAdmin) return;
+
+  const data = JSON.stringify(story, null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "mandrivnyk-story.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+/* ІМПОРТ */
+function importStory(event) {
+  if (!isAdmin) return;
+
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(reader.result);
+
+      if (!validStory(imported)) {
+        throw new Error("Неправильна структура історії або відсутні кімнати.");
+      }
+
+      if (!confirm("Замінити поточну історію імпортованою?")) return;
+
+      story = imported;
+      currentRoomId = story.start;
+      historyStack = [];
+
+      if (saveToStorage()) {
+        updateRoomSelects();
+        loadRoom();
+        alert("Історію імпортовано.");
+      }
+    } catch (error) {
+      alert("Помилка імпорту: " + error.message);
     }
 
-    story[currentRoomId].choices.push({ text, target });
-    document.getElementById('new-btn-text').value = '';
-    updateRoomSelects();
-    renderEditorChoices();
+    event.target.value = "";
+  };
+
+  reader.readAsText(file);
 }
 
-function removeChoice(index) {
-    story[currentRoomId].choices.splice(index, 1);
-    renderEditorChoices();
+/* ПОВЕРНЕННЯ ДО ЧИТАННЯ */
+function returnToReader() {
+  renderRoom(currentRoomId);
 }
 
-function createNewRoom() {
-    const newName = prompt('Введи назву нової кімнати:');
-    if (!newName) return;
+/* ЗАПУСК */
+function init() {
+  document.getElementById("loading").classList.add("hidden");
 
-    saveCurrentRoom(true);
-    const newId = 'r_' + Date.now();
+  if (isAdmin) {
+    document.getElementById("editor-button").classList.remove("hidden");
+  }
 
-    story[newId] = {
-        name: newName.trim(),
-        bg: 'linear-gradient(135deg, #090d16, #1e1b4b, #000000)',
-        sound: 'none',
-        text: 'Опис кімнати "' + newName.trim() + '"...',
-        choices: []
-    };
-
-    currentRoomId = newId;
-    updateRoomSelects();
-    loadRoomToEditor(newId);
+  renderRoom(story.start);
 }
 
-function renderRolesList() {
-    const list = document.getElementById('roles-list');
-    list.innerHTML = '';
-
-    roles.admins.forEach(id => {
-        const div = document.createElement('div');
-        div.className = 'list-item';
-        const isOwner = id === OWNER_ID;
-
-        div.innerHTML = '<span>👑 Адмін: ' + id + (isOwner ? ' (Ти)' : '') + '</span>' + (isOwner ? '' : '<button class="btn-del" onclick="removeStaff(\'admins\',' + id + ')">X</button>');
-        list.appendChild(div);
-    });
-
-    roles.mods.forEach(id => {
-        const div = document.createElement('div');
-        div.className = 'list-item';
-        div.innerHTML = '<span>🛡 Модер: ' + id + '</span><button class="btn-del" onclick="removeStaff(\'mods\',' + id + ')">X</button>';
-        list.appendChild(div);
-    });
+try {
+  init();
+} catch (error) {
+  console.error("Помилка запуску:", error);
+  document.getElementById("loading").classList.remove("hidden");
+  document.getElementById("loading").textContent =
+    "Помилка запуску: " + error.message;
 }
-
-function addStaffMember() {
-    const idVal = Number(document.getElementById('new-staff-id').value.trim());
-    const roleType = document.getElementById('new-staff-role').value;
-
-    if (!idVal) return alert('Введи числовий ID!');
-
-    if (roleType === 'admin' && !roles.admins.includes(idVal)) roles.admins.push(idVal);
-    if (roleType === 'mod' && !roles.mods.includes(idVal)) roles.mods.push(idVal);
-
-    document.getElementById('new-staff-id').value = '';
-    try {
-        localStorage.setItem('my_tg_roles', JSON.stringify(roles));
-    } catch (e) {}
-    renderRolesList();
-}
-
-function removeStaff(group, id) {
-    roles[group] = roles[group].filter(item => item !== id);
-    try {
-        localStorage.setItem('my_tg_roles', JSON.stringify(roles));
-    } catch (e) {}
-    renderRolesList();
-}
-
-function saveCurrentRoom(silent = false) {
-    if (!story[currentRoomId]) return;
-
-    const newName = document.getElementById('edit-room-name').value.trim();
-    if (newName) story[currentRoomId].name = newName;
-
-    story[currentRoomId].bg = document.getElementById('edit-bg').value.trim();
-    story[currentRoomId].text = document.getElementById('edit-text').value;
-    story[currentRoomId].sound = document.getElementById('edit-sound').value;
-
-    try {
-        localStorage.setItem('my_tg_story_10', JSON.stringify(story));
-    } catch (e) {}
-
-    updateRoomSelects();
-    if (!silent) alert('✅ Збережено!');
-}
-
-function exportCode() {
-    saveCurrentRoom(true);
-    navigator.clipboard.writeText(JSON.stringify({ roles, story }, null, 4)).then(() => alert('📋 Код скопійовано!'));
-}
-
-checkAdminAuth();
-renderRoom('r1');
 </script>
 </body>
 </html>
