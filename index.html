@@ -3,132 +3,807 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Мандрівник</title>
+<title>Конструктор</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#101214;--panel:#1b2024;--text:#eee8dc;--muted:#aaa49a;--accent:#c49b5b;--border:#343a3e;--ui-scale:1}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,serif;line-height:1.55}button,input,textarea,select{font:inherit}button{background:#292f33;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 13px;cursor:pointer}button.primary{background:#72552e;border-color:#a17a43}button.danger{color:#ff9b91}button:disabled{opacity:.45;cursor:not-allowed}input,textarea,select{width:100%;padding:10px;margin:5px 0 12px;background:#101416;color:var(--text);border:1px solid var(--border);border-radius:7px}textarea{min-height:110px;resize:vertical}label{display:block;color:var(--muted);font-size:13px;margin-top:8px}.hidden{display:none!important}.muted{color:var(--muted)}header{padding:16px;border-bottom:1px solid var(--border);text-align:center}header h1{margin:0;color:var(--accent);font-size:24px;letter-spacing:2px}header small{color:var(--muted)}main{max-width:1000px;margin:auto;padding:14px 12px 55px}.panel{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:15px;margin-bottom:13px}.room-background{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}.room-background img{width:100%;height:100%;object-fit:cover;transform-origin:center}.room-overlay{position:absolute;inset:0;background:#000}.room-content{position:relative;z-index:1}.location{color:var(--accent);font-size:13px;letter-spacing:1px;margin-bottom:8px}h2{margin:5px 0 13px;line-height:1.3}h3{margin:8px 0}.story-text{white-space:pre-wrap;font-size:18px;line-height:1.75}.choices,.stack{display:grid;gap:9px;margin-top:15px}.choice{text-align:left;width:100%;padding:13px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.room-item{border:1px solid var(--border);padding:11px;border-radius:8px;margin:8px 0}.room-item.active{border-color:var(--accent)}hr{border:0;border-top:1px solid var(--border);margin:17px 0}.range-line{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.range-line input{width:auto}.preview-room{min-height:210px;position:relative;overflow:hidden;border:1px solid var(--border);border-radius:10px;background:#171a1c;padding:16px}.preview-room .room-content{position:relative}.preview-room .story-text{font-size:15px}.preview-room h2{font-size:21px}.preview-room .location{font-size:12px}.editor-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}.editor-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px}.editor-nav{align-self:start;position:sticky;top:8px}.nav-btn{width:100%;text-align:left;margin:3px 0}.nav-btn.active{border-color:var(--accent);background:#393025}.editor-section{min-width:0}#editor{font-size:calc(16px * var(--ui-scale))}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}.small{font-size:12px}.tag{display:inline-block;padding:2px 7px;border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:11px}.room-list{max-height:310px;overflow:auto}.toolbar{display:flex;gap:7px;flex-wrap:wrap}.status{font-size:12px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media(max-width:650px){.editor-layout{grid-template-columns:1fr}.editor-nav{position:static;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.nav-btn{text-align:center;padding:8px 4px;font-size:12px}.two-col{grid-template-columns:1fr}.story-text{font-size:17px}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,serif;line-height:1.55}
+button,input,textarea,select{font:inherit}
+button{background:#292f33;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 13px;cursor:pointer}
+button.primary{background:#72552e;border-color:#a17a43}
+button.danger{color:#ff9b91}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{width:100%;padding:10px;margin:5px 0 12px;background:#101416;color:var(--text);border:1px solid var(--border);border-radius:7px}
+textarea{min-height:110px;resize:vertical}
+label{display:block;color:var(--muted);font-size:13px;margin-top:8px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+header{padding:16px;border-bottom:1px solid var(--border);text-align:center}
+header h1{margin:0;color:var(--accent);font-size:24px;letter-spacing:2px}
+header small{color:var(--muted)}
+main{max-width:1000px;margin:auto;padding:14px 12px 55px}
+.panel{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:15px;margin-bottom:13px}
+.room-background{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.room-background img{width:100%;height:100%;object-fit:cover;transform-origin:center}
+.room-overlay{position:absolute;inset:0;background:#000}
+.room-content{position:relative;z-index:1}
+.location{color:var(--accent);font-size:13px;letter-spacing:1px;margin-bottom:8px}
+h2{margin:5px 0 13px;line-height:1.3}
+h3{margin:8px 0}
+.story-text{white-space:pre-wrap;font-size:18px;line-height:1.75}
+.choices,.stack{display:grid;gap:9px;margin-top:15px}
+.choice{text-align:left;width:100%;padding:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.room-item{border:1px solid var(--border);padding:11px;border-radius:8px;margin:8px 0}
+.room-item.active{border-color:var(--accent)}
+hr{border:0;border-top:1px solid var(--border);margin:17px 0}
+.range-line{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.range-line input{width:auto}
+.preview-room{min-height:210px;position:relative;overflow:hidden;border:1px solid var(--border);border-radius:10px;background:#171a1c;padding:16px}
+.preview-room .room-content{position:relative}
+.preview-room .story-text{font-size:15px}
+.preview-room h2{font-size:21px}
+.preview-room .location{font-size:12px}
+.editor-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.editor-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px}
+.editor-nav{align-self:start;position:sticky;top:8px}
+.nav-btn{width:100%;text-align:left;margin:3px 0}
+.nav-btn.active{border-color:var(--accent);background:#393025}
+.editor-section{min-width:0}
+#editor{font-size:calc(16px * var(--ui-scale))}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.small{font-size:12px}
+.tag{display:inline-block;padding:2px 7px;border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:11px}
+.room-list{max-height:310px;overflow:auto}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap}
+.status{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:650px){
+.editor-layout{grid-template-columns:1fr}
+.editor-nav{position:static;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.nav-btn{text-align:center;padding:8px 4px;font-size:12px}
+.two-col{grid-template-columns:1fr}
+.story-text{font-size:17px}
+}
 </style>
 </head>
 <body>
-<header><h1>МАНДРІВНИК</h1><small>Історія, що розгалужується</small></header>
+<header>
+<h1 id="project-heading">МАНДРІВНИК</h1>
+<small id="project-subheading">Історія, що розгалужується</small>
+</header>
 <main>
 <section id="loading" class="panel">Завантаження історії...</section>
 <section id="reader" class="hidden">
- <div class="panel" id="reader-panel"><div class="room-background" id="reader-background"></div><div class="room-content"><div class="location" id="location"></div><h2 id="room-title"></h2><div class="story-text" id="room-text"></div><div class="choices" id="choices"></div></div></div>
- <div class="actions"><button onclick="goBack()">← Назад</button><button onclick="openTree()">Карта переходів</button><button onclick="toggleSound()">Звук</button></div>
+<div class="panel" id="reader-panel">
+<div class="room-background" id="reader-background"></div>
+<div class="room-content">
+<div class="location" id="location"></div>
+<h2 id="room-title"></h2>
+<div class="story-text" id="room-text"></div>
+<div class="choices" id="choices"></div>
+</div>
+</div>
+<div class="actions">
+<button onclick="goBack()">← Назад</button>
+<button onclick="openTree()">Карта переходів</button>
+<button onclick="toggleSound()">Звук</button>
+</div>
 </section>
-<section id="tree" class="panel hidden"><h2>Карта переходів</h2><div id="tree-list"></div><button onclick="closeTree()">Повернутися</button></section>
+<section id="tree" class="panel hidden">
+<h2>Карта переходів</h2>
+<div id="tree-list"></div>
+<button onclick="closeTree()">Повернутися</button>
+</section>
 <section id="editor" class="hidden">
- <div class="editor-top"><div><h2 style="margin:0">Панель творця</h2><span class="status" id="save-status">Чернетка ще не змінювалася</span></div><div class="toolbar"><button onclick="saveLocal(true)">Зберегти</button><button class="primary" onclick="exportStory()">Експорт проєкту</button><button onclick="returnToReader()">Режим читача</button></div></div>
- <div class="editor-layout">
-  <nav class="panel editor-nav" id="editor-nav">
-   <button class="nav-btn active" data-tab="rooms">Кімнати</button><button class="nav-btn" data-tab="branches">Гілки</button><button class="nav-btn" data-tab="backgrounds">Фони</button><button class="nav-btn" data-tab="audio">Звуки й музика</button><button class="nav-btn" data-tab="admins">Адміни</button><button class="nav-btn" data-tab="save">Збереження</button><button class="nav-btn" data-tab="layout">Інтерфейс</button>
-  </nav>
-  <div class="editor-section">
-   <section class="panel tab-panel" id="tab-rooms">
-    <h2>Кімнати</h2><p class="muted small">Створюй кімнати, наповнюй їх текстом і з'єднуй переходами. Зміни застосовуються до чернетки.</p>
-    <label>Вибрати кімнату</label><select id="edit-room"></select><div class="actions"><button class="primary" onclick="createRoom()">＋ Нова кімната</button><button class="danger" onclick="deleteRoom()">Видалити</button></div>
-    <hr><label>Назва кімнати</label><input id="edit-name" placeholder="Назва"><label>Розташування</label><input id="edit-location" placeholder="Наприклад: Станція → Верхні поверхи"><label>Текст історії</label><textarea id="edit-text" placeholder="Текст кімнати"></textarea>
-    <div class="two-col"><div><label>Гілка кімнати</label><select id="edit-branch"></select></div><div><label>ID кімнати</label><input id="edit-room-id" disabled></div></div>
-    <hr><h3>Попередній перегляд</h3><div class="preview-room"><div class="room-background" id="preview-background"></div><div class="room-content"><div class="location" id="preview-location"></div><h2 id="preview-name">Назва кімнати</h2><div class="story-text" id="preview-text">Тут буде вигляд кімнати.</div></div></div>
-    <hr><h3>Переходи з цієї кімнати</h3><div id="edit-choices"></div><label>Текст нового переходу</label><input id="new-choice-text" placeholder="Наприклад: Відкрити двері"><label>Куди веде перехід</label><select id="new-choice-target"></select><button class="primary" onclick="addChoice()">Додати перехід</button>
-    <div class="actions"><button class="primary" onclick="saveRoom()">Зберегти кімнату</button></div>
-   </section>
-   <section class="panel tab-panel hidden" id="tab-branches">
-    <h2>Гілки кімнат</h2><p class="muted small">Гілка об'єднує кімнати в одну зону. Для неї можна задати спільну музику. Перехід між кімнатами тієї самої гілки не перезапускає трек.</p>
-    <label>Список гілок</label><div id="branch-list"></div><div class="actions"><button class="primary" onclick="createBranch()">＋ Створити гілку</button></div><hr><label>Назва вибраної гілки</label><input id="branch-name"><label>Музика гілки — пряме посилання на аудіофайл</label><input id="branch-music" placeholder="https://...mp3"><label>Гучність гілки</label><input id="branch-volume" type="range" min="0" max="100" value="35"><div class="actions"><button class="primary" onclick="saveBranch()">Зберегти гілку</button><button onclick="testBranchMusic()">Прослухати</button><button onclick="stopSound()">Зупинити</button><button class="danger" onclick="deleteBranch()">Видалити гілку</button></div>
-    <hr><h3>Кімнати в гілці</h3><div id="branch-rooms" class="muted small">Вибери гілку.</div>
-   </section>
-   <section class="panel tab-panel hidden" id="tab-backgrounds">
-    <h2>Фони кімнат</h2><p class="muted small">Зображення можна завантажити з телефона або призначити за прямим URL. На цьому етапі завантажена картинка зберігається всередині story.json.</p><label>Кімната</label><select id="bg-room"></select><label>Завантажити зображення</label><input type="file" id="image-file" accept="image/*"><label>Або URL зображення</label><input id="bg-url" placeholder="https://...jpg"><div class="two-col"><div><label>Масштаб: <span id="zoom-value">100%</span></label><input id="edit-zoom" type="range" min="100" max="200" value="100"></div><div><label>Яскравість: <span id="brightness-value">100%</span></label><input id="edit-brightness" type="range" min="20" max="180" value="100"></div><div><label>Прозорість: <span id="opacity-value">100%</span></label><input id="edit-opacity" type="range" min="0" max="100" value="100"></div><div><label>Затемнення: <span id="overlay-value">25%</span></label><input id="edit-overlay" type="range" min="0" max="90" value="25"></div></div><div class="preview-room" style="min-height:160px"><div class="room-background" id="bg-preview"></div><div class="room-content muted">Попередній перегляд фону</div></div><div class="actions"><button class="primary" onclick="saveBackground()">Зберегти фон</button><button onclick="clearImage()">Прибрати зображення</button></div>
-   </section>
-   <section class="panel tab-panel hidden" id="tab-audio">
-    <h2>Звуки й музика</h2><p class="muted small">Музика кімнати має пріоритет над музикою гілки. Якщо в кімнаті трек не задано, грає трек її гілки. Під час переходу в межах одного музичного контексту відтворення продовжується.</p><label>Кімната</label><select id="audio-room"></select><label>Музика/звук кімнати — пряме посилання на аудіофайл</label><input id="edit-sound" placeholder="https://...mp3"><label>Гучність кімнати: <span id="volume-value">35%</span></label><input id="edit-volume" type="range" min="0" max="100" value="35"><div class="actions"><button class="primary" onclick="saveRoomAudio()">Зберегти аудіо кімнати</button><button onclick="testSound()">Прослухати</button><button onclick="stopSound()">Зупинити</button></div><hr><h3>Музика гілки</h3><p class="muted small">Налаштовується у розділі «Гілки».</p>
-   </section>
-   <section class="panel tab-panel hidden" id="tab-admins">
-    <h2>Адміністратори</h2><p class="muted small">Цей список зберігається в проєкті як налаштування ролей. Він сам по собі не забезпечує серверний захист: справжню перевірку прав треба буде робити на сервері.</p><div id="admin-list"></div><label>Telegram ID нового адміністратора</label><input id="new-admin-id" inputmode="numeric" placeholder="Числовий Telegram ID"><label>Роль</label><select id="new-admin-role"><option value="editor">Редактор</option><option value="writer">Тексти</option><option value="media">Медіа</option></select><button class="primary" onclick="addAdmin()">Додати адміністратора</button>
-   </section>
-   <section class="panel tab-panel hidden" id="tab-save">
-    <h2>Збереження історії</h2><p>Локальне збереження тримає чернетку на цьому пристрої. Експорт створює резервну копію story.json, яку можна перенести або опублікувати на GitHub.</p><div class="actions"><button class="primary" onclick="saveLocal(true)">Зберегти чернетку</button><button onclick="exportStory()">Експортувати story.json</button><button onclick="importStory()">Імпортувати резервну копію</button><button onclick="resetDraft()">Видалити локальну чернетку</button></div><input type="file" id="import-file" accept=".json,application/json" class="hidden"><hr><h3>Стартова кімната</h3><label>З якої кімнати починається історія</label><select id="start-room"></select><button onclick="saveStartRoom()">Зберегти початок</button><p class="muted small">Після редагування експортуй story.json і заміни ним опублікований файл на GitHub. Сам HTML для звичайних змін історії змінювати не потрібно.</p>
-   </section>
-   <section class="panel tab-panel hidden" id="tab-layout">
-    <h2>Налаштування інтерфейсу творця</h2><p class="muted small">Ці параметри зберігаються окремо від історії та не впливають на режим читача.</p><label>Розмір інтерфейсу: <span id="ui-size-value">100%</span></label><input id="ui-size" type="range" min="85" max="120" value="100"><label>Порядок розділів</label><div id="nav-order-list"></div><p class="muted small">Кнопки вгору/вниз змінюють порядок розділів у меню.</p><button class="primary" onclick="saveLayout()">Зберегти вигляд</button><button onclick="resetLayout()">Скинути налаштування</button>
-   </section>
-  </div>
- </div>
+<div class="editor-top">
+<div><h2 style="margin:0">Панель творця</h2><span class="status" id="save-status">Чернетка ще не змінювалася</span></div>
+<div class="toolbar">
+<button onclick="saveLocal(true)">Зберегти</button>
+<button class="primary" onclick="exportStory()">Експорт проєкту</button>
+<button onclick="returnToReader()">Режим читача</button>
+</div>
+</div>
+<div class="editor-layout">
+<nav class="panel editor-nav" id="editor-nav">
+<button class="nav-btn active" data-tab="rooms">Кімнати</button>
+<button class="nav-btn" data-tab="branches">Гілки</button>
+<button class="nav-btn" data-tab="backgrounds">Фони</button>
+<button class="nav-btn" data-tab="audio">Звуки й музика</button>
+<button class="nav-btn" data-tab="admins">Адміни</button>
+<button class="nav-btn" data-tab="save">Збереження</button>
+<button class="nav-btn" data-tab="layout">Інтерфейс</button>
+</nav>
+<div class="editor-section">
+
+<section class="panel tab-panel" id="tab-rooms">
+<h2>Кімнати</h2>
+<p class="muted small">Створюй кімнати, наповнюй їх текстом і з'єднуй переходами.</p>
+<label>Вибрати кімнату</label><select id="edit-room"></select>
+<div class="actions">
+<button class="primary" onclick="createRoom()">＋ Нова кімната</button>
+<button class="danger" onclick="deleteRoom()">Видалити</button>
+</div>
+<hr>
+<label>Назва кімнати</label><input id="edit-name" placeholder="Назва">
+<label>Розташування</label><input id="edit-location" placeholder="Станція → Верхні поверхи">
+<label>Текст історії</label><textarea id="edit-text" placeholder="Текст кімнати"></textarea>
+<div class="two-col">
+<div><label>Гілка кімнати</label><select id="edit-branch"></select></div>
+<div><label>ID кімнати</label><input id="edit-room-id" disabled></div>
+</div>
+<hr><h3>Попередній перегляд</h3>
+<div class="preview-room">
+<div class="room-background" id="preview-background"></div>
+<div class="room-content">
+<div class="location" id="preview-location"></div>
+<h2 id="preview-name">Назва кімнати</h2>
+<div class="story-text" id="preview-text">Тут буде вигляд кімнати.</div>
+</div>
+</div>
+<hr><h3>Переходи з цієї кімнати</h3>
+<div id="edit-choices"></div>
+<label>Текст нового переходу</label><input id="new-choice-text" placeholder="Відкрити двері">
+<label>Куди веде перехід</label><select id="new-choice-target"></select>
+<button class="primary" onclick="addChoice()">Додати перехід</button>
+<div class="actions"><button class="primary" onclick="saveRoom()">Зберегти кімнату</button></div>
 </section>
-<section id="admin-error" class="panel hidden"><h2>Доступ заборонено</h2><p>Редактор доступний лише власнику Telegram Web App.</p><button onclick="returnToReader()">Повернутися</button></section>
-<div class="actions" style="justify-content:center"><button id="editor-button" class="primary hidden" onclick="openEditor()">Відкрити панель творця</button></div>
-</main><footer>МАНДРІВНИК</footer>
+
+<section class="panel tab-panel hidden" id="tab-branches">
+<h2>Гілки кімнат</h2>
+<p class="muted small">Гілка об'єднує кімнати в одну зону. Для неї можна задати спільну музику.</p>
+<label>Список гілок</label><div id="branch-list"></div>
+<div class="actions"><button class="primary" onclick="createBranch()">＋ Створити гілку</button></div>
+<hr>
+<label>Назва вибраної гілки</label><input id="branch-name">
+<label>Музика гілки — пряме посилання на аудіофайл</label><input id="branch-music" placeholder="https://...mp3">
+<label>Гучність гілки</label><input id="branch-volume" type="range" min="0" max="100" value="35">
+<div class="actions">
+<button class="primary" onclick="saveBranch()">Зберегти гілку</button>
+<button onclick="testBranchMusic()">Прослухати</button>
+<button onclick="stopSound()">Зупинити</button>
+<button class="danger" onclick="deleteBranch()">Видалити гілку</button>
+</div>
+<hr><h3>Кімнати в гілці</h3>
+<div id="branch-rooms" class="muted small">Вибери гілку.</div>
+</section>
+
+<section class="panel tab-panel hidden" id="tab-backgrounds">
+<h2>Фони кімнат</h2>
+<p class="muted small">Завантажена картинка зберігається всередині story.json.</p>
+<label>Кімната</label><select id="bg-room"></select>
+<label>Завантажити зображення</label><input type="file" id="image-file" accept="image/*">
+<label>Або URL зображення</label><input id="bg-url" placeholder="https://...jpg">
+<div class="two-col">
+<div><label>Масштаб: <span id="zoom-value">100%</span></label><input id="edit-zoom" type="range" min="100" max="200" value="100"></div>
+<div><label>Яскравість: <span id="brightness-value">100%</span></label><input id="edit-brightness" type="range" min="20" max="180" value="100"></div>
+<div><label>Прозорість: <span id="opacity-value">100%</span></label><input id="edit-opacity" type="range" min="0" max="100" value="100"></div>
+<div><label>Затемнення: <span id="overlay-value">25%</span></label><input id="edit-overlay" type="range" min="0" max="90" value="25"></div>
+</div>
+<div class="preview-room" style="min-height:160px">
+<div class="room-background" id="bg-preview"></div>
+<div class="room-content muted">Попередній перегляд фону</div>
+</div>
+<div class="actions">
+<button class="primary" onclick="saveBackground()">Зберегти фон</button>
+<button onclick="clearImage()">Прибрати зображення</button>
+</div>
+</section>
+
+<section class="panel tab-panel hidden" id="tab-audio">
+<h2>Звуки й музика</h2>
+<p class="muted small">Музика кімнати має пріоритет над музикою гілки.</p>
+<label>Кімната</label><select id="audio-room"></select>
+<label>Музика/звук кімнати — пряме посилання</label><input id="edit-sound" placeholder="https://...mp3">
+<label>Гучність кімнати: <span id="volume-value">35%</span></label>
+<input id="edit-volume" type="range" min="0" max="100" value="35">
+<div class="actions">
+<button class="primary" onclick="saveRoomAudio()">Зберегти аудіо кімнати</button>
+<button onclick="testSound()">Прослухати</button>
+<button onclick="stopSound()">Зупинити</button>
+</div>
+<hr><h3>Музика гілки</h3>
+<p class="muted small">Налаштовується у розділі «Гілки».</p>
+</section>
+
+<section class="panel tab-panel hidden" id="tab-admins">
+<h2>Адміністратори</h2>
+<p class="muted small">Список ролей зберігається в проєкті. Серверний захист потребуватиме окремої перевірки.</p>
+<div id="admin-list"></div>
+<label>Telegram ID нового адміністратора</label><input id="new-admin-id" inputmode="numeric" placeholder="Числовий Telegram ID">
+<label>Роль</label>
+<select id="new-admin-role">
+<option value="editor">Редактор</option><option value="writer">Тексти</option><option value="media">Медіа</option>
+</select>
+<button class="primary" onclick="addAdmin()">Додати адміністратора</button>
+</section>
+
+<section class="panel tab-panel hidden" id="tab-save">
+<h2>Збереження історії</h2>
+<p>Локальне збереження тримає чернетку на цьому пристрої. Експорт створює резервну копію story.json.</p>
+<div class="actions">
+<button class="primary" onclick="saveLocal(true)">Зберегти чернетку</button>
+<button onclick="exportStory()">Експортувати story.json</button>
+<button onclick="importStory()">Імпортувати резервну копію</button>
+<button onclick="resetDraft()">Видалити локальну чернетку</button>
+</div>
+<input type="file" id="import-file" accept=".json,application/json" class="hidden">
+<hr><h3>Стартова кімната</h3>
+<label>З якої кімнати починається історія</label><select id="start-room"></select>
+<button onclick="saveStartRoom()">Зберегти початок</button>
+<p class="muted small">Після редагування експортуй story.json і заміни ним опублікований файл на GitHub.</p>
+</section>
+
+<section class="panel tab-panel hidden" id="tab-layout">
+<h2>Налаштування проєкту та інтерфейсу</h2>
+<p class="muted small">Назва й підзаголовок є частиною story.json та переносяться разом із проєктом.</p>
+<label>Назва проєкту</label><input id="project-name" placeholder="Назва проєкту">
+<label>Підзаголовок</label><input id="project-subtitle" placeholder="Короткий опис">
+<button class="primary" onclick="saveProjectSettings()">Зберегти назву й опис</button>
+<hr>
+<label>Розмір інтерфейсу: <span id="ui-size-value">100%</span></label>
+<input id="ui-size" type="range" min="85" max="120" value="100">
+<label>Порядок розділів</label><div id="nav-order-list"></div>
+<p class="muted small">Кнопки вгору/вниз змінюють порядок розділів у меню.</p>
+<button class="primary" onclick="saveLayout()">Зберегти вигляд</button>
+<button onclick="resetLayout()">Скинути налаштування</button>
+</section>
+
+</div>
+</div>
+</section>
+
+<section id="admin-error" class="panel hidden">
+<h2>Доступ заборонено</h2>
+<p>Редактор доступний лише власнику Telegram Web App.</p>
+<button onclick="returnToReader()">Повернутися</button>
+</section>
+<div class="actions" style="justify-content:center">
+<button id="editor-button" class="primary hidden" onclick="openEditor()">Відкрити панель творця</button>
+</div>
+</main>
+<footer id="project-footer">МАНДРІВНИК</footer>
 <script>
 'use strict';
-const OWNER_ID=620437488,STORAGE_KEY='mandrivnyk_story_v2',LAYOUT_KEY='mandrivnyk_editor_layout_v1';
-const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()};
-const telegramUserId=tg?.initDataUnsafe?.user?.id;const isAdmin=Number(telegramUserId)===OWNER_ID;
-const defaultStory={start:'r1',rooms:{r1:{name:'Брама Цитаделі',location:'Цитадель → Зовнішня брама',text:'Перед тобою височіє стара брама. За нею починається невідомий шлях.\n\nТи можеш увійти всередину або оглянути територію навколо.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Увійти до Цитаделі',target:'r2'},{text:'Обійти браму',target:'r3'}]},r2:{name:'Головний Хол',location:'Цитадель → Внутрішні приміщення',text:'Просторий хол зустрічає тебе холодною тишею. На підлозі видно сліди, що ведуть у різні боки.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Піти до зали',target:'r4'},{text:'Спуститися вниз',target:'r5'},{text:'Повернутися до брами',target:'r1'}]},r3:{name:'Проклятий Сад',location:'Цитадель → Зовнішня територія',text:'Сад заріс густими рослинами. Серед гілок видніється старий кам’яний колодязь.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'garden',choices:[{text:'Підійти до колодязя',target:'r6'},{text:'Повернутися до брами',target:'r1'}]},r4:{name:'Зала Тіней',location:'Цитадель → Верхні приміщення',text:'Довга зала губиться в темряві. Десь попереду чути слабкий звук.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Йти на звук',target:'r7'},{text:'Повернутися до холу',target:'r2'}]},r5:{name:'Сирі Катакомби',location:'Цитадель → Підземелля',text:'Вологі стіни вкриті старими написами. Повітря стає важчим.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Дослідити скарбницю',target:'r8'},{text:'Повернутися нагору',target:'r2'}]},r6:{name:'Колодязь Душ',location:'Сад → Старий колодязь',text:'З глибини колодязя долинає ледь чутний шепіт.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'garden',choices:[{text:'Зазирнути всередину',target:'r9'},{text:'Повернутися до саду',target:'r3'}]},r7:{name:'Кривавий Вівтар',location:'Цитадель → Зала Тіней',text:'У центрі приміщення стоїть старий вівтар.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Пройти далі',target:'r10'},{text:'Повернутися',target:'r4'}]},r8:{name:'Темна Скарбниця',location:'Цитадель → Підземелля',text:'Серед пилу лежать речі, яких ніхто не торкався багато років.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Продовжити шлях',target:'r10'},{text:'Повернутися',target:'r5'}]},r9:{name:'Вежа Ворона',location:'Сад → Вежа',text:'Вузькі сходи ведуть угору. На вершині сидить чорний птах.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'garden',choices:[{text:'Піднятися вище',target:'r10'},{text:'Повернутися',target:'r6'}]},r10:{name:'Тронний Зал Безодні',location:'Цитадель → Центральна зала',text:'Перед тобою величезний тронний зал. У його центрі стоїть порожній трон.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Повернутися до початку',target:'r1'}]}},branches:{citadel:{name:'Цитадель',music:'',volume:35},garden:{name:'Сад',music:'',volume:35}},admins:[]};
+
+const OWNER_ID=620437488;
+const STORAGE_KEY='mandrivnyk_story_v2';
+const LAYOUT_KEY='mandrivnyk_editor_layout_v1';
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand()}
+const telegramUserId=tg?.initDataUnsafe?.user?.id;
+const isAdmin=Number(telegramUserId)===OWNER_ID;
+
+const defaultStory={
+ project:{name:'Мандрівник',subtitle:'Історія, що розгалужується'},
+ start:'r1',
+ rooms:{
+ r1:{name:'Брама Цитаделі',location:'Цитадель → Зовнішня брама',text:'Перед тобою височіє стара брама. За нею починається невідомий шлях.\n\nТи можеш увійти всередину або оглянути територію навколо.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Увійти до Цитаделі',target:'r2'},{text:'Обійти браму',target:'r3'}]},
+ r2:{name:'Головний Хол',location:'Цитадель → Внутрішні приміщення',text:'Просторий хол зустрічає тебе холодною тишею. На підлозі видно сліди, що ведуть у різні боки.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Піти до зали',target:'r4'},{text:'Спуститися вниз',target:'r5'},{text:'Повернутися до брами',target:'r1'}]},
+ r3:{name:'Проклятий Сад',location:'Цитадель → Зовнішня територія',text:'Сад заріс густими рослинами. Серед гілок видніється старий кам’яний колодязь.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'garden',choices:[{text:'Підійти до колодязя',target:'r6'},{text:'Повернутися до брами',target:'r1'}]},
+ r4:{name:'Зала Тіней',location:'Цитадель → Верхні приміщення',text:'Довга зала губиться в темряві. Десь попереду чути слабкий звук.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Йти на звук',target:'r7'},{text:'Повернутися до холу',target:'r2'}]},
+ r5:{name:'Сирі Катакомби',location:'Цитадель → Підземелля',text:'Вологі стіни вкриті старими написами. Повітря стає важчим.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Дослідити скарбницю',target:'r8'},{text:'Повернутися нагору',target:'r2'}]},
+ r6:{name:'Колодязь Душ',location:'Сад → Старий колодязь',text:'З глибини колодязя долинає ледь чутний шепіт.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'garden',choices:[{text:'Зазирнути всередину',target:'r9'},{text:'Повернутися до саду',target:'r3'}]},
+ r7:{name:'Кривавий Вівтар',location:'Цитадель → Зала Тіней',text:'У центрі приміщення стоїть старий вівтар.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Пройти далі',target:'r10'},{text:'Повернутися',target:'r4'}]},
+ r8:{name:'Темна Скарбниця',location:'Цитадель → Підземелля',text:'Серед пилу лежать речі, яких ніхто не торкався багато років.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Продовжити шлях',target:'r10'},{text:'Повернутися',target:'r5'}]},
+ r9:{name:'Вежа Ворона',location:'Сад → Вежа',text:'Вузькі сходи ведуть угору. На вершині сидить чорний птах.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'garden',choices:[{text:'Піднятися вище',target:'r10'},{text:'Повернутися',target:'r6'}]},
+ r10:{name:'Тронний Зал Безодні',location:'Цитадель → Центральна зала',text:'Перед тобою величезний тронний зал. У його центрі стоїть порожній трон.',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'citadel',choices:[{text:'Повернутися до початку',target:'r1'}]}
+ },
+ branches:{citadel:{name:'Цитадель',music:'',volume:35},garden:{name:'Сад',music:'',volume:35}},
+ admins:[]
+};
+
 const clone=v=>JSON.parse(JSON.stringify(v));
-function normalizeStory(data){if(!data||typeof data!=='object'||!data.rooms||typeof data.rooms!=='object'||!data.start||!data.rooms[data.start])return null;for(const [id,r] of Object.entries(data.rooms)){if(!r||typeof r.name!=='string'||!Array.isArray(r.choices))return null;r.location=r.location||'';r.text=r.text||'';r.bg=r.bg||'';r.zoom=Number(r.zoom??100);r.brightness=Number(r.brightness??100);r.opacity=Number(r.opacity??100);r.overlay=Number(r.overlay??25);r.sound=r.sound||'';r.volume=Number(r.volume??35);r.branch=r.branch||'';r.choices=r.choices.filter(c=>c&&typeof c.text==='string'&&data.rooms[c.target]);}data.branches=data.branches&&typeof data.branches==='object'?data.branches:{};data.admins=Array.isArray(data.admins)?data.admins:[];return data}
-let story=clone(defaultStory),currentRoomId='r1',historyStack=[],currentAudio=null,currentAudioContext='',activeTab='rooms',selectedBranch='',draftImage='',dirty=false;
-const $=id=>document.getElementById(id);function showScreen(id){['loading','reader','tree','editor','admin-error'].forEach(n=>$(n).classList.add('hidden'));$(id).classList.remove('hidden')}
-function markDirty(){dirty=true;$('save-status').textContent='Є незбережені зміни · '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})}
-function saveLocal(showMessage=false){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(story));dirty=false;$('save-status').textContent='Чернетку збережено на цьому пристрої';if(showMessage)alert('Чернетку збережено на цьому пристрої. Для публікації експортуй story.json.');return true}catch(e){alert('Не вдалося зберегти: '+e.message);return false}}
-async function loadStory(){let local=null;try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)local=normalizeStory(JSON.parse(raw))}catch(e){console.warn('Локальна чернетка пошкоджена',e)}if(local){story=local;return}try{const res=await fetch('./story.json?v='+Date.now(),{cache:'no-store'});if(res.ok){const remote=normalizeStory(await res.json());if(remote){story=remote;return}}}catch(e){console.log('Опублікований story.json не знайдений',e)}story=clone(defaultStory)}
-function renderBackground(el,room){el.replaceChildren();if(!room?.bg)return;const img=document.createElement('img');img.src=room.bg;img.alt='';img.style.transform=`scale(${Number(room.zoom??100)/100})`;img.style.filter=`brightness(${Number(room.brightness??100)/100})`;img.style.opacity=Number(room.opacity??100)/100;el.appendChild(img);const shade=document.createElement('div');shade.className='room-overlay';shade.style.opacity=Number(room.overlay??25)/100;el.appendChild(shade)}
-function musicForRoom(room){if(room.sound)return{url:room.sound,volume:Number(room.volume??35),context:'room:'+currentRoomId};const b=story.branches?.[room.branch];if(b?.music)return{url:b.music,volume:Number(b.volume??35),context:'branch:'+room.branch};return{url:'',volume:0,context:''}}
-function syncRoomMusic(room){const m=musicForRoom(room);if(!m.url){stopSound();return}if(currentAudio&&currentAudioContext===m.context&&currentAudio.src===new URL(m.url,location.href).href){currentAudio.volume=Math.max(0,Math.min(1,m.volume/100));return}playSound(m.url,m.volume,m.context)}
-function renderRoom(id){const room=story.rooms[id];if(!room){alert('Кімнату не знайдено.');return}currentRoomId=id;showScreen('reader');$('location').textContent=room.location||'';$('room-title').textContent=room.name;$('room-text').textContent=room.text||'';renderBackground($('reader-background'),room);const box=$('choices');box.replaceChildren();if(!room.choices.length){const p=document.createElement('p');p.className='muted';p.textContent='Тут поки немає доступних переходів.';box.appendChild(p)}room.choices.forEach(c=>{const b=document.createElement('button');b.className='choice';b.textContent=c.text;b.onclick=()=>{if(!story.rooms[c.target])return;historyStack.push(currentRoomId);renderRoom(c.target)};box.appendChild(b)});syncRoomMusic(room)}
-function goBack(){if(!historyStack.length){renderRoom(story.start);return}renderRoom(historyStack.pop())}
-function playSound(url,volume,context='preview'){try{stopSound();currentAudio=new Audio(url);currentAudio.loop=true;currentAudio.volume=Math.max(0,Math.min(1,Number(volume)/100));currentAudioContext=context;currentAudio.play().catch(e=>console.warn('Не вдалося відтворити аудіо',e))}catch(e){console.warn(e)}}
-function stopSound(){if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null}currentAudioContext=''}
-function toggleSound(){if(currentAudio){stopSound();return}const r=story.rooms[currentRoomId];if(r)syncRoomMusic(r)}
-function openTree(){const list=$('tree-list');list.replaceChildren();Object.entries(story.rooms).forEach(([id,r])=>{const d=document.createElement('div');d.className='room-item';const t=document.createElement('strong');t.textContent=r.name;const l=document.createElement('div');l.className='muted';l.textContent=r.location||'';const b=document.createElement('button');b.textContent='Перейти';b.onclick=()=>{historyStack=[];renderRoom(id)};d.append(t,l,b);list.appendChild(d)});showScreen('tree')}
+function normalizeStory(data){
+ if(!data||typeof data!=='object'||!data.rooms||typeof data.rooms!=='object'||!data.start||!data.rooms[data.start])return null;
+ data.project=data.project&&typeof data.project==='object'?data.project:{};
+ data.project.name=String(data.project.name||'Мандрівник');
+ data.project.subtitle=String(data.project.subtitle||'');
+ for(const [id,r] of Object.entries(data.rooms)){
+  if(!r||typeof r.name!=='string'||!Array.isArray(r.choices))return null;
+  r.location=r.location||'';r.text=r.text||'';r.bg=r.bg||'';
+  r.zoom=Number(r.zoom??100);r.brightness=Number(r.brightness??100);
+  r.opacity=Number(r.opacity??100);r.overlay=Number(r.overlay??25);
+  r.sound=r.sound||'';r.volume=Number(r.volume??35);r.branch=r.branch||'';
+  r.choices=r.choices.filter(c=>c&&typeof c.text==='string'&&data.rooms[c.target]);
+ }
+ data.branches=data.branches&&typeof data.branches==='object'?data.branches:{};
+ data.admins=Array.isArray(data.admins)?data.admins:[];
+ return data;
+}
+
+let story=clone(defaultStory),currentRoomId='r1',historyStack=[];
+let currentAudio=null,currentAudioContext='',activeTab='rooms';
+let selectedBranch='',draftImage='',dirty=false;
+const $=id=>document.getElementById(id);
+
+function showScreen(id){
+ ['loading','reader','tree','editor','admin-error'].forEach(n=>$(n).classList.add('hidden'));
+ $(id).classList.remove('hidden');
+}
+function markDirty(){
+ dirty=true;
+ $('save-status').textContent='Є незбережені зміни · '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+}
+function saveLocal(showMessage=false){
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(story));
+  dirty=false;
+  $('save-status').textContent='Чернетку збережено на цьому пристрої';
+  if(showMessage)alert('Чернетку збережено на цьому пристрої. Для публікації експортуй story.json.');
+  return true;
+ }catch(e){
+  alert('Не вдалося зберегти: '+e.message);
+  return false;
+ }
+}
+async function loadStory(){
+ let local=null;
+ try{
+  const raw=localStorage.getItem(STORAGE_KEY);
+  if(raw)local=normalizeStory(JSON.parse(raw));
+ }catch(e){console.warn('Локальна чернетка пошкоджена',e)}
+ if(local){story=local;return}
+ try{
+  const res=await fetch('./story.json?v='+Date.now(),{cache:'no-store'});
+  if(res.ok){
+   const remote=normalizeStory(await res.json());
+   if(remote){story=remote;return}
+  }
+ }catch(e){console.log('Опублікований story.json не знайдений',e)}
+ story=clone(defaultStory);
+}
+
+function applyProjectSettings(){
+ const name=story.project?.name||'Мандрівник';
+ const subtitle=story.project?.subtitle||'';
+ document.title=name;
+ $('project-heading').textContent=name.toLocaleUpperCase('uk-UA');
+ $('project-subheading').textContent=subtitle;
+ $('project-footer').textContent=name.toLocaleUpperCase('uk-UA');
+ if($('project-name'))$('project-name').value=name;
+ if($('project-subtitle'))$('project-subtitle').value=subtitle;
+}
+function saveProjectSettings(){
+ const name=$('project-name').value.trim();
+ if(!name){alert('Вкажи назву проєкту.');return}
+ story.project={name,subtitle:$('project-subtitle').value.trim()};
+ applyProjectSettings();
+ markDirty();
+ saveLocal();
+ alert('Назву та підзаголовок збережено.');
+}
+
+function renderBackground(el,room){
+ el.replaceChildren();
+ if(!room?.bg)return;
+ const img=document.createElement('img');
+ img.src=room.bg;img.alt='';
+ img.style.transform=`scale(${Number(room.zoom??100)/100})`;
+ img.style.filter=`brightness(${Number(room.brightness??100)/100})`;
+ img.style.opacity=Number(room.opacity??100)/100;
+ el.appendChild(img);
+ const shade=document.createElement('div');
+ shade.className='room-overlay';
+ shade.style.opacity=Number(room.overlay??25)/100;
+ el.appendChild(shade);
+}
+function musicForRoom(room){
+ if(room.sound)return{url:room.sound,volume:Number(room.volume??35),context:'room:'+currentRoomId};
+ const b=story.branches?.[room.branch];
+ if(b?.music)return{url:b.music,volume:Number(b.volume??35),context:'branch:'+room.branch};
+ return{url:'',volume:0,context:''};
+}
+function syncRoomMusic(room){
+ const m=musicForRoom(room);
+ if(!m.url){stopSound();return}
+ if(currentAudio&&currentAudioContext===m.context&&currentAudio.src===new URL(m.url,location.href).href){
+  currentAudio.volume=Math.max(0,Math.min(1,m.volume/100));return;
+ }
+ playSound(m.url,m.volume,m.context);
+}
+function renderRoom(id){
+ const room=story.rooms[id];
+ if(!room){alert('Кімнату не знайдено.');return}
+ currentRoomId=id;showScreen('reader');
+ $('location').textContent=room.location||'';
+ $('room-title').textContent=room.name;
+ $('room-text').textContent=room.text||'';
+ renderBackground($('reader-background'),room);
+ const box=$('choices');box.replaceChildren();
+ if(!room.choices.length){
+  const p=document.createElement('p');p.className='muted';
+  p.textContent='Тут поки немає доступних переходів.';box.appendChild(p);
+ }
+ room.choices.forEach(c=>{
+  const b=document.createElement('button');b.className='choice';b.textContent=c.text;
+  b.onclick=()=>{if(!story.rooms[c.target])return;historyStack.push(currentRoomId);renderRoom(c.target)};
+  box.appendChild(b);
+ });
+ syncRoomMusic(room);
+}
+function goBack(){
+ if(!historyStack.length){renderRoom(story.start);return}
+ renderRoom(historyStack.pop());
+}
+function playSound(url,volume,context='preview'){
+ try{
+  stopSound();currentAudio=new Audio(url);currentAudio.loop=true;
+  currentAudio.volume=Math.max(0,Math.min(1,Number(volume)/100));
+  currentAudioContext=context;
+  currentAudio.play().catch(e=>console.warn('Не вдалося відтворити аудіо',e));
+ }catch(e){console.warn(e)}
+}
+function stopSound(){
+ if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null}
+ currentAudioContext='';
+}
+function toggleSound(){
+ if(currentAudio){stopSound();return}
+ const r=story.rooms[currentRoomId];if(r)syncRoomMusic(r);
+}
+function openTree(){
+ const list=$('tree-list');list.replaceChildren();
+ Object.entries(story.rooms).forEach(([id,r])=>{
+  const d=document.createElement('div');d.className='room-item';
+  const t=document.createElement('strong');t.textContent=r.name;
+  const l=document.createElement('div');l.className='muted';l.textContent=r.location||'';
+  const b=document.createElement('button');b.textContent='Перейти';
+  b.onclick=()=>{historyStack=[];renderRoom(id)};
+  d.append(t,l,b);list.appendChild(d);
+ });
+ showScreen('tree');
+}
 function closeTree(){renderRoom(currentRoomId)}
-function openEditor(){if(!isAdmin){showScreen('admin-error');return}showScreen('editor');updateAllSelects();loadRoom();renderBranches();renderAdmins();renderNavOrder();switchTab(activeTab);loadLayout()}
-function switchTab(tab){activeTab=tab;document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));$('tab-'+tab).classList.remove('hidden');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='branches')renderBranches();if(tab==='admins')renderAdmins();if(tab==='layout')renderNavOrder()}
+function openEditor(){
+ if(!isAdmin){showScreen('admin-error');return}
+ showScreen('editor');updateAllSelects();loadRoom();
+ renderBranches();renderAdmins();renderNavOrder();
+ switchTab(activeTab);loadLayout();applyProjectSettings();
+}
+function switchTab(tab){
+ activeTab=tab;
+ document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+ $('tab-'+tab).classList.remove('hidden');
+ document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ if(tab==='branches')renderBranches();
+ if(tab==='admins')renderAdmins();
+ if(tab==='layout')renderNavOrder();
+}
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-function updateAllSelects(){const ids=['edit-room','new-choice-target','bg-room','audio-room','start-room'];ids.forEach(id=>{const s=$(id),old=s.value;s.replaceChildren();Object.entries(story.rooms).forEach(([rid,r])=>{const o=document.createElement('option');o.value=rid;o.textContent=r.name+' ('+rid+')';s.appendChild(o)});if(story.rooms[old])s.value=old});if(story.rooms[currentRoomId])$('edit-room').value=currentRoomId;updateBranchSelect()}
-function updateBranchSelect(){const s=$('edit-branch'),old=s.value;s.replaceChildren();const none=document.createElement('option');none.value='';none.textContent='Без гілки';s.appendChild(none);Object.entries(story.branches).forEach(([id,b])=>{const o=document.createElement('option');o.value=id;o.textContent=b.name||id;s.appendChild(o)});if(story.branches[old])s.value=old}
-function loadRoom(){const id=$('edit-room').value,r=story.rooms[id];if(!r)return;$('edit-room-id').value=id;$('edit-name').value=r.name||'';$('edit-location').value=r.location||'';$('edit-text').value=r.text||'';$('edit-branch').value=r.branch||'';draftImage=r.bg||'';$('bg-room').value=id;$('audio-room').value=id;$('bg-url').value=r.bg&&!r.bg.startsWith('data:')?r.bg:'';$('edit-zoom').value=r.zoom??100;$('edit-brightness').value=r.brightness??100;$('edit-opacity').value=r.opacity??100;$('edit-overlay').value=r.overlay??25;$('edit-sound').value=r.sound||'';$('edit-volume').value=r.volume??35;updateRangeLabels();renderEditorChoices();updatePreview();updateBgPreview()}
-function currentDraft(){return{name:$('edit-name').value,location:$('edit-location').value,text:$('edit-text').value,bg:draftImage||$('bg-url').value.trim(),zoom:Number($('edit-zoom').value),brightness:Number($('edit-brightness').value),opacity:Number($('edit-opacity').value),overlay:Number($('edit-overlay').value),branch:$('edit-branch').value}}
-function updatePreview(){const r=currentDraft();$('preview-name').textContent=r.name||'Назва кімнати';$('preview-location').textContent=r.location;$('preview-text').textContent=r.text||'Тут буде вигляд кімнати.';renderBackground($('preview-background'),r);updateRangeLabels()}
+ function updateAllSelects(){
+ const ids=['edit-room','new-choice-target','bg-room','audio-room','start-room'];
+ ids.forEach(id=>{
+  const s=$(id),old=s.value;s.replaceChildren();
+  Object.entries(story.rooms).forEach(([rid,r])=>{
+   const o=document.createElement('option');o.value=rid;o.textContent=r.name+' ('+rid+')';s.appendChild(o);
+  });
+  if(story.rooms[old])s.value=old;
+ });
+ if(story.rooms[currentRoomId])$('edit-room').value=currentRoomId;
+ updateBranchSelect();
+}
+function updateBranchSelect(){
+ const s=$('edit-branch'),old=s.value;s.replaceChildren();
+ const none=document.createElement('option');none.value='';none.textContent='Без гілки';s.appendChild(none);
+ Object.entries(story.branches).forEach(([id,b])=>{
+  const o=document.createElement('option');o.value=id;o.textContent=b.name||id;s.appendChild(o);
+ });
+ if(story.branches[old])s.value=old;
+}
+function loadRoom(){
+ const id=$('edit-room').value,r=story.rooms[id];if(!r)return;
+ $('edit-room-id').value=id;$('edit-name').value=r.name||'';
+ $('edit-location').value=r.location||'';$('edit-text').value=r.text||'';
+ $('edit-branch').value=r.branch||'';draftImage=r.bg||'';
+ $('bg-room').value=id;$('audio-room').value=id;
+ $('bg-url').value=r.bg&&!r.bg.startsWith('data:')?r.bg:'';
+ $('edit-zoom').value=r.zoom??100;$('edit-brightness').value=r.brightness??100;
+ $('edit-opacity').value=r.opacity??100;$('edit-overlay').value=r.overlay??25;
+ $('edit-sound').value=r.sound||'';$('edit-volume').value=r.volume??35;
+ updateRangeLabels();renderEditorChoices();updatePreview();updateBgPreview();
+}
+function currentDraft(){
+ return{
+  name:$('edit-name').value,location:$('edit-location').value,text:$('edit-text').value,
+  bg:draftImage||$('bg-url').value.trim(),zoom:Number($('edit-zoom').value),
+  brightness:Number($('edit-brightness').value),opacity:Number($('edit-opacity').value),
+  overlay:Number($('edit-overlay').value),branch:$('edit-branch').value
+ };
+}
+function updatePreview(){
+ const r=currentDraft();
+ $('preview-name').textContent=r.name||'Назва кімнати';
+ $('preview-location').textContent=r.location;
+ $('preview-text').textContent=r.text||'Тут буде вигляд кімнати.';
+ renderBackground($('preview-background'),r);updateRangeLabels();
+}
 function updateBgPreview(){renderBackground($('bg-preview'),currentDraft())}
-function updateRangeLabels(){$('zoom-value').textContent=$('edit-zoom').value+'%';$('brightness-value').textContent=$('edit-brightness').value+'%';$('opacity-value').textContent=$('edit-opacity').value+'%';$('overlay-value').textContent=$('edit-overlay').value+'%';$('volume-value').textContent=$('edit-volume').value+'%'}
-['edit-name','edit-location','edit-text','edit-branch','edit-zoom','edit-brightness','edit-opacity','edit-overlay'].forEach(id=>$(id).addEventListener('input',()=>{updatePreview();updateBgPreview();markDirty()}));$('bg-url').addEventListener('input',()=>{draftImage='';updatePreview();updateBgPreview();markDirty()});$('edit-room').addEventListener('change',loadRoom);
-function renderEditorChoices(){const id=$('edit-room').value,r=story.rooms[id],box=$('edit-choices');box.replaceChildren();if(!r)return;r.choices.forEach((c,i)=>{const row=document.createElement('div');row.className='room-item';const txt=document.createElement('div');txt.textContent=c.text;const dest=document.createElement('div');dest.className='muted small';dest.textContent='Перехід до: '+(story.rooms[c.target]?.name||c.target);const del=document.createElement('button');del.className='danger';del.textContent='Видалити';del.onclick=()=>{r.choices.splice(i,1);saveLocal();renderEditorChoices();};row.append(txt,dest,del);box.appendChild(row)})}
-function saveRoom(){const id=$('edit-room').value,r=story.rooms[id],d=currentDraft();if(!r)return;if(!d.name.trim()){alert('Вкажи назву кімнати.');return}Object.assign(r,d);saveLocal();updateAllSelects();$('edit-room').value=id;alert('Кімнату збережено в локальній чернетці.')}
-function addChoice(){const r=story.rooms[$('edit-room').value],text=$('new-choice-text').value.trim(),target=$('new-choice-target').value;if(!r||!text||!story.rooms[target]){alert('Вкажи текст переходу та кімнату.');return}r.choices.push({text,target});$('new-choice-text').value='';saveLocal();renderEditorChoices()}
-function createRoom(){let n=1;while(story.rooms['r'+n])n++;const id='r'+n;story.rooms[id]={name:'Нова кімната',location:'',text:'',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'',choices:[]};saveLocal();updateAllSelects();$('edit-room').value=id;loadRoom();$('edit-name').focus()}
-function deleteRoom(){const id=$('edit-room').value;if(id===story.start){alert('Не можна видалити початкову кімнату.');return}if(!confirm('Видалити кімнату та всі переходи до неї?'))return;delete story.rooms[id];Object.values(story.rooms).forEach(r=>r.choices=r.choices.filter(c=>c.target!==id));historyStack=[];currentRoomId=story.start;saveLocal();updateAllSelects();loadRoom()}
-$('image-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Вибери файл зображення.');return}if(f.size>2*1024*1024){alert('Для початку використовуй картинки до 2 МБ.');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{draftImage=reader.result;$('bg-url').value='';updatePreview();updateBgPreview();markDirty()};reader.onerror=()=>alert('Не вдалося прочитати зображення.');reader.readAsDataURL(f)});
-function clearImage(){draftImage='';$('bg-url').value='';$('image-file').value='';updatePreview();updateBgPreview();markDirty()}
-function saveBackground(){const id=$('bg-room').value,r=story.rooms[id];if(!r)return;const d=currentDraft();r.bg=d.bg;r.zoom=d.zoom;r.brightness=d.brightness;r.opacity=d.opacity;r.overlay=d.overlay;saveLocal();alert('Фон кімнати збережено.')}
-$('bg-room').addEventListener('change',()=>{$('edit-room').value=$('bg-room').value;loadRoom()});$('audio-room').addEventListener('change',()=>{$('edit-room').value=$('audio-room').value;loadRoom()});
-function saveRoomAudio(){const r=story.rooms[$('audio-room').value];if(!r)return;r.sound=$('edit-sound').value.trim();r.volume=Number($('edit-volume').value);saveLocal();alert('Аудіо кімнати збережено.')}
-$('edit-volume').addEventListener('input',()=>{updateRangeLabels();if(currentAudio)currentAudio.volume=Number($('edit-volume').value)/100});function testSound(){const u=$('edit-sound').value.trim();if(!u){alert('Встав пряме посилання на аудіофайл.');return}playSound(u,$('edit-volume').value,'preview-room')}
-function renderBranches(){const box=$('branch-list');box.replaceChildren();Object.entries(story.branches).forEach(([id,b])=>{const d=document.createElement('div');d.className='room-item'+(id===selectedBranch?' active':'');const name=document.createElement('strong');name.textContent=b.name||id;const sub=document.createElement('div');sub.className='muted small';sub.textContent=Object.values(story.rooms).filter(r=>r.branch===id).length+' кімнат';const btn=document.createElement('button');btn.textContent='Редагувати';btn.onclick=()=>selectBranch(id);d.append(name,sub,btn);box.appendChild(d)});if(selectedBranch&&story.branches[selectedBranch])selectBranch(selectedBranch);else if(Object.keys(story.branches).length)selectBranch(Object.keys(story.branches)[0]);else{$('branch-name').value='';$('branch-music').value='';$('branch-rooms').textContent='Гілок поки немає.'}}
-function selectBranch(id){selectedBranch=id;const b=story.branches[id];if(!b)return;$('branch-name').value=b.name||'';$('branch-music').value=b.music||'';$('branch-volume').value=b.volume??35;const rooms=Object.entries(story.rooms).filter(([,r])=>r.branch===id);$('branch-rooms').textContent=rooms.length?rooms.map(([rid,r])=>r.name+' ('+rid+')').join(' · '):'У цій гілці поки немає кімнат.';renderBranchesListOnly()}
-function renderBranchesListOnly(){const box=$('branch-list');[...box.children].forEach((el,i)=>{const id=Object.keys(story.branches)[i];el.classList.toggle('active',id===selectedBranch)})}
-function createBranch(){let i=1;while(story.branches['branch'+i])i++;const id='branch'+i;story.branches[id]={name:'Нова гілка',music:'',volume:35};selectedBranch=id;saveLocal();updateBranchSelect();renderBranches()}
-function saveBranch(){if(!selectedBranch||!story.branches[selectedBranch])return;const b=story.branches[selectedBranch];b.name=$('branch-name').value.trim()||selectedBranch;b.music=$('branch-music').value.trim();b.volume=Number($('branch-volume').value);saveLocal();updateBranchSelect();renderBranches();alert('Гілку збережено.')}
-function deleteBranch(){if(!selectedBranch||!story.branches[selectedBranch])return;if(!confirm('Видалити гілку? Кімнати залишаться, але будуть без гілки.'))return;delete story.branches[selectedBranch];Object.values(story.rooms).forEach(r=>{if(r.branch===selectedBranch)r.branch=''});selectedBranch='';saveLocal();updateBranchSelect();renderBranches()}
-function testBranchMusic(){const b=story.branches[selectedBranch];if(!b?.music){alert('У цій гілці не задано музику.');return}playSound(b.music,b.volume??35,'preview-branch:'+selectedBranch)}
-function renderAdmins(){const box=$('admin-list');box.replaceChildren();const owner=document.createElement('div');owner.className='room-item';owner.textContent='Власник · Telegram ID '+OWNER_ID+' · повний доступ';box.appendChild(owner);story.admins.forEach((a,i)=>{const d=document.createElement('div');d.className='room-item';const t=document.createElement('div');t.textContent='Telegram ID '+a.id+' · '+(a.role||'editor');const del=document.createElement('button');del.className='danger';del.textContent='Видалити';del.onclick=()=>{story.admins.splice(i,1);saveLocal();renderAdmins()};d.append(t,del);box.appendChild(d)})}
-function addAdmin(){const id=$('new-admin-id').value.trim();if(!/^\d+$/.test(id)){alert('Вкажи числовий Telegram ID.');return}if(Number(id)===OWNER_ID||story.admins.some(a=>String(a.id)===id)){alert('Цей ID уже є у списку.');return}story.admins.push({id,role:$('new-admin-role').value});$('new-admin-id').value='';saveLocal();renderAdmins()}
-function exportStory(){if(!isAdmin)return;saveLocal();const blob=new Blob([JSON.stringify(story,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='story.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200)}
-function importStory(){$('import-file').click()}$('import-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=normalizeStory(JSON.parse(rd.result));if(!d)throw new Error('Неправильна структура історії.');if(!confirm('Замінити поточну чернетку імпортованою історією?'))return;story=d;currentRoomId=story.start;historyStack=[];saveLocal();updateAllSelects();loadRoom();renderBranches();alert('Історію імпортовано.')}catch(err){alert('Помилка імпорту: '+err.message)}finally{e.target.value=''}};rd.readAsText(f)});
-function saveStartRoom(){const id=$('start-room').value;if(!story.rooms[id])return;story.start=id;saveLocal();alert('Стартову кімнату змінено.')}
-function resetDraft(){if(!confirm('Видалити локальну чернетку? Після перезапуску буде завантажено опублікований story.json або початковий приклад.'))return;localStorage.removeItem(STORAGE_KEY);alert('Локальну чернетку видалено. Перезавантаж сторінку.');}
-const defaultNav=['rooms','branches','backgrounds','audio','admins','save','layout'];const navLabels={rooms:'Кімнати',branches:'Гілки',backgrounds:'Фони',audio:'Звуки й музика',admins:'Адміни',save:'Збереження',layout:'Інтерфейс'};
-function loadLayout(){try{const x=JSON.parse(localStorage.getItem(LAYOUT_KEY)||'{}');$('ui-size').value=x.scale||100;applyNavOrder(x.order||defaultNav)}catch(e){applyNavOrder(defaultNav)}$('ui-size-value').textContent=$('ui-size').value+'%';document.documentElement.style.setProperty('--ui-scale',Number($('ui-size').value)/100)}
-function applyNavOrder(order){const nav=$('editor-nav');const valid=[...order.filter(x=>defaultNav.includes(x)),...defaultNav.filter(x=>!order.includes(x))];valid.forEach(id=>{const b=nav.querySelector('[data-tab="'+id+'"]');if(b)nav.appendChild(b)})}
-function renderNavOrder(){const box=$('nav-order-list');if(!box)return;box.replaceChildren();[...$('editor-nav').querySelectorAll('.nav-btn')].forEach((b,i)=>{const row=document.createElement('div');row.className='room-item';const t=document.createElement('span');t.textContent=navLabels[b.dataset.tab];const up=document.createElement('button');up.textContent='↑';up.disabled=i===0;up.onclick=()=>{const prev=b.previousElementSibling;if(prev)$('editor-nav').insertBefore(b,prev);renderNavOrder()};const down=document.createElement('button');down.textContent='↓';down.disabled=i===$('editor-nav').children.length-1;down.onclick=()=>{const next=b.nextElementSibling;if(next)$('editor-nav').insertBefore(next,b);renderNavOrder()};row.append(t,up,down);box.appendChild(row)})}
-function saveLayout(){const order=[...$('editor-nav').querySelectorAll('.nav-btn')].map(b=>b.dataset.tab),scale=Number($('ui-size').value);localStorage.setItem(LAYOUT_KEY,JSON.stringify({order,scale}));document.documentElement.style.setProperty('--ui-scale',scale/100);$('ui-size-value').textContent=scale+'%';alert('Налаштування інтерфейсу збережено.')}
+function updateRangeLabels(){
+ $('zoom-value').textContent=$('edit-zoom').value+'%';
+ $('brightness-value').textContent=$('edit-brightness').value+'%';
+ $('opacity-value').textContent=$('edit-opacity').value+'%';
+ $('overlay-value').textContent=$('edit-overlay').value+'%';
+ $('volume-value').textContent=$('edit-volume').value+'%';
+}
+['edit-name','edit-location','edit-text','edit-branch','edit-zoom','edit-brightness','edit-opacity','edit-overlay'].forEach(id=>{
+ $(id).addEventListener('input',()=>{updatePreview();updateBgPreview();markDirty()});
+});
+$('bg-url').addEventListener('input',()=>{draftImage='';updatePreview();updateBgPreview();markDirty()});
+$('edit-room').addEventListener('change',loadRoom);
+
+function renderEditorChoices(){
+ const id=$('edit-room').value,r=story.rooms[id],box=$('edit-choices');box.replaceChildren();
+ if(!r)return;
+ r.choices.forEach((c,i)=>{
+  const row=document.createElement('div');row.className='room-item';
+  const txt=document.createElement('div');txt.textContent=c.text;
+  const dest=document.createElement('div');dest.className='muted small';
+  dest.textContent='Перехід до: '+(story.rooms[c.target]?.name||c.target);
+  const del=document.createElement('button');del.className='danger';del.textContent='Видалити';
+  del.onclick=()=>{r.choices.splice(i,1);markDirty();saveLocal();renderEditorChoices()};
+  row.append(txt,dest,del);box.appendChild(row);
+ });
+}
+function saveRoom(){
+ const id=$('edit-room').value,r=story.rooms[id],d=currentDraft();if(!r)return;
+ if(!d.name.trim()){alert('Вкажи назву кімнати.');return}
+ Object.assign(r,d);markDirty();saveLocal();updateAllSelects();$('edit-room').value=id;
+ alert('Кімнату збережено в локальній чернетці.');
+}
+function addChoice(){
+ const r=story.rooms[$('edit-room').value],text=$('new-choice-text').value.trim(),target=$('new-choice-target').value;
+ if(!r||!text||!story.rooms[target]){alert('Вкажи текст переходу та кімнату.');return}
+ r.choices.push({text,target});$('new-choice-text').value='';
+ markDirty();saveLocal();renderEditorChoices();
+}
+function createRoom(){
+ let n=1;while(story.rooms['r'+n])n++;
+ const id='r'+n;
+ story.rooms[id]={name:'Нова кімната',location:'',text:'',bg:'',zoom:100,brightness:100,opacity:100,overlay:25,sound:'',volume:35,branch:'',choices:[]};
+ markDirty();saveLocal();updateAllSelects();$('edit-room').value=id;loadRoom();$('edit-name').focus();
+}
+function deleteRoom(){
+ const id=$('edit-room').value;
+ if(id===story.start){alert('Не можна видалити початкову кімнату.');return}
+ if(!confirm('Видалити кімнату та всі переходи до неї?'))return;
+ delete story.rooms[id];
+ Object.values(story.rooms).forEach(r=>r.choices=r.choices.filter(c=>c.target!==id));
+ historyStack=[];currentRoomId=story.start;
+ markDirty();saveLocal();updateAllSelects();loadRoom();
+}
+$('image-file').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(!f.type.startsWith('image/')){alert('Вибери файл зображення.');return}
+ if(f.size>2*1024*1024){alert('Використовуй картинки до 2 МБ.');e.target.value='';return}
+ const reader=new FileReader();
+ reader.onload=()=>{draftImage=reader.result;$('bg-url').value='';updatePreview();updateBgPreview();markDirty()};
+ reader.onerror=()=>alert('Не вдалося прочитати зображення.');
+ reader.readAsDataURL(f);
+});
+function clearImage(){
+ draftImage='';$('bg-url').value='';$('image-file').value='';
+ updatePreview();updateBgPreview();markDirty();
+}
+function saveBackground(){
+ const id=$('bg-room').value,r=story.rooms[id];if(!r)return;
+ const d=currentDraft();r.bg=d.bg;r.zoom=d.zoom;r.brightness=d.brightness;r.opacity=d.opacity;r.overlay=d.overlay;
+ markDirty();saveLocal();alert('Фон кімнати збережено.');
+}
+$('bg-room').addEventListener('change',()=>{$('edit-room').value=$('bg-room').value;loadRoom()});
+$('audio-room').addEventListener('change',()=>{$('edit-room').value=$('audio-room').value;loadRoom()});
+function saveRoomAudio(){
+ const r=story.rooms[$('audio-room').value];if(!r)return;
+ r.sound=$('edit-sound').value.trim();r.volume=Number($('edit-volume').value);
+ markDirty();saveLocal();alert('Аудіо кімнати збережено.');
+}
+$('edit-volume').addEventListener('input',()=>{
+ updateRangeLabels();if(currentAudio)currentAudio.volume=Number($('edit-volume').value)/100;
+});
+function testSound(){
+ const u=$('edit-sound').value.trim();
+ if(!u){alert('Встав пряме посилання на аудіофайл.');return}
+ playSound(u,$('edit-volume').value,'preview-room');
+}
+
+function renderBranches(){
+ const box=$('branch-list');box.replaceChildren();
+ Object.entries(story.branches).forEach(([id,b])=>{
+  const d=document.createElement('div');d.className='room-item'+(id===selectedBranch?' active':'');
+  const name=document.createElement('strong');name.textContent=b.name||id;
+  const sub=document.createElement('div');sub.className='muted small';
+  sub.textContent=Object.values(story.rooms).filter(r=>r.branch===id).length+' кімнат';
+  const btn=document.createElement('button');btn.textContent='Редагувати';btn.onclick=()=>selectBranch(id);
+  d.append(name,sub,btn);box.appendChild(d);
+ });
+ if(selectedBranch&&story.branches[selectedBranch])selectBranch(selectedBranch);
+ else if(Object.keys(story.branches).length)selectBranch(Object.keys(story.branches)[0]);
+ else{$('branch-name').value='';$('branch-music').value='';$('branch-rooms').textContent='Гілок поки немає.'}
+}
+function selectBranch(id){
+ selectedBranch=id;const b=story.branches[id];if(!b)return;
+ $('branch-name').value=b.name||'';$('branch-music').value=b.music||'';
+ $('branch-volume').value=b.volume??35;
+ const rooms=Object.entries(story.rooms).filter(([,r])=>r.branch===id);
+ $('branch-rooms').textContent=rooms.length?rooms.map(([rid,r])=>r.name+' ('+rid+')').join(' · '):'У цій гілці поки немає кімнат.';
+ renderBranchesListOnly();
+}
+function renderBranchesListOnly(){
+ const box=$('branch-list');
+ [...box.children].forEach((el,i)=>{
+  const id=Object.keys(story.branches)[i];el.classList.toggle('active',id===selectedBranch);
+ });
+}
+function createBranch(){
+ let i=1;while(story.branches['branch'+i])i++;
+ const id='branch'+i;story.branches[id]={name:'Нова гілка',music:'',volume:35};
+ selectedBranch=id;markDirty();saveLocal();updateBranchSelect();renderBranches();
+}
+function saveBranch(){
+ if(!selectedBranch||!story.branches[selectedBranch])return;
+ const b=story.branches[selectedBranch];
+ b.name=$('branch-name').value.trim()||selectedBranch;
+ b.music=$('branch-music').value.trim();b.volume=Number($('branch-volume').value);
+ markDirty();saveLocal();updateBranchSelect();renderBranches();alert('Гілку збережено.');
+}
+function deleteBranch(){
+ if(!selectedBranch||!story.branches[selectedBranch])return;
+ if(!confirm('Видалити гілку? Кімнати залишаться, але будуть без гілки.'))return;
+ delete story.branches[selectedBranch];
+ Object.values(story.rooms).forEach(r=>{if(r.branch===selectedBranch)r.branch=''});
+ selectedBranch='';markDirty();saveLocal();updateBranchSelect();renderBranches();
+}
+function testBranchMusic(){
+ const b=story.branches[selectedBranch];
+ if(!b?.music){alert('У цій гілці не задано музику.');return}
+ playSound(b.music,b.volume??35,'preview-branch:'+selectedBranch);
+}
+
+function renderAdmins(){
+ const box=$('admin-list');box.replaceChildren();
+ const owner=document.createElement('div');owner.className='room-item';
+ owner.textContent='Власник · Telegram ID '+OWNER_ID+' · повний доступ';box.appendChild(owner);
+ story.admins.forEach((a,i)=>{
+  const d=document.createElement('div');d.className='room-item';
+  const t=document.createElement('div');t.textContent='Telegram ID '+a.id+' · '+(a.role||'editor');
+  const del=document.createElement('button');del.className='danger';del.textContent='Видалити';
+  del.onclick=()=>{story.admins.splice(i,1);markDirty();saveLocal();renderAdmins()};
+  d.append(t,del);box.appendChild(d);
+ });
+}
+function addAdmin(){
+ const id=$('new-admin-id').value.trim();
+ if(!/^\d+$/.test(id)){alert('Вкажи числовий Telegram ID.');return}
+ if(Number(id)===OWNER_ID||story.admins.some(a=>String(a.id)===id)){alert('Цей ID уже є у списку.');return}
+ story.admins.push({id,role:$('new-admin-role').value});
+ $('new-admin-id').value='';markDirty();saveLocal();renderAdmins();
+}
+
+/* ЕКСПОРТ: спочатку пробує системне меню Android,
+   далі — завантаження через браузер, потім текстовий резерв. */
+async function exportStory(){
+ if(!isAdmin)return;
+ if(dirty&&!saveLocal())return;
+ const json=JSON.stringify(story,null,2);
+ const blob=new Blob([json],{type:'application/json'});
+ const file=new File([blob],'story.json',{type:'application/json'});
+ try{
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'Резервна копія історії'});
+   $('save-status').textContent='Файл передано в системне меню Android';
+   return;
+  }
+ }catch(e){
+  if(e.name==='AbortError')return;
+  console.warn('Системне передавання недоступне',e);
+ }
+ try{
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='story.json';a.style.display='none';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  $('save-status').textContent='Експорт запущено. Перевір завантаження браузера.';
+  return;
+ }catch(e){console.warn('Завантаження не спрацювало',e)}
+ showExportFallback(json);
+}
+function showExportFallback(json){
+ let box=$('export-fallback');
+ if(!box){
+  box=document.createElement('section');box.id='export-fallback';
+  box.className='panel';
+  box.innerHTML='<h3>Резервний експорт</h3><p class="muted small">Скопіюй JSON і збережи його у файл story.json.</p><textarea id="export-json" spellcheck="false"></textarea><div class="actions"><button class="primary" id="copy-export">Скопіювати весь JSON</button><button id="close-export">Закрити</button></div>';
+  $('tab-save').appendChild(box);
+  $('copy-export').onclick=async()=>{
+   const value=$('export-json').value;
+   try{await navigator.clipboard.writeText(value);alert('JSON скопійовано.')}
+   catch(e){$('export-json').focus();$('export-json').select();try{document.execCommand('copy');alert('Спробу копіювання виконано.')}catch(err){alert('Виділи текст і скопіюй вручну.')}}
+  };
+  $('close-export').onclick=()=>box.remove();
+ }
+ $('export-json').value=json;
+ box.scrollIntoView({behavior:'smooth',block:'start'});
+ $('save-status').textContent='Відкрито резервний спосіб експорту';
+}
+
+function importStory(){$('import-file').click()}
+$('import-file').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  try{
+   const d=normalizeStory(JSON.parse(rd.result));
+   if(!d)throw new Error('Неправильна структура історії.');
+   if(!confirm('Замінити поточну чернетку імпортованою історією?'))return;
+   story=d;currentRoomId=story.start;historyStack=[];
+   markDirty();saveLocal();updateAllSelects();loadRoom();renderBranches();applyProjectSettings();
+   alert('Історію імпортовано.');
+  }catch(err){alert('Помилка імпорту: '+err.message)}
+  finally{e.target.value=''}
+ };
+ rd.readAsText(f);
+});
+function saveStartRoom(){
+ const id=$('start-room').value;if(!story.rooms[id])return;
+ story.start=id;markDirty();saveLocal();alert('Стартову кімнату змінено.');
+}
+function resetDraft(){
+ if(!confirm('Видалити локальну чернетку? Після перезапуску буде завантажено опублікований story.json або початковий приклад.'))return;
+ localStorage.removeItem(STORAGE_KEY);
+ alert('Локальну чернетку видалено. Перезавантаж сторінку.');
+}
+
+const defaultNav=['rooms','branches','backgrounds','audio','admins','save','layout'];
+const navLabels={rooms:'Кімнати',branches:'Гілки',backgrounds:'Фони',audio:'Звуки й музика',admins:'Адміни',save:'Збереження',layout:'Інтерфейс'};
+function loadLayout(){
+ try{
+  const x=JSON.parse(localStorage.getItem(LAYOUT_KEY)||'{}');
+  $('ui-size').value=x.scale||100;applyNavOrder(x.order||defaultNav);
+ }catch(e){applyNavOrder(defaultNav)}
+ $('ui-size-value').textContent=$('ui-size').value+'%';
+ document.documentElement.style.setProperty('--ui-scale',Number($('ui-size').value)/100);
+}
+function applyNavOrder(order){
+ const nav=$('editor-nav');
+ const valid=[...order.filter(x=>defaultNav.includes(x)),...defaultNav.filter(x=>!order.includes(x))];
+ valid.forEach(id=>{const b=nav.querySelector('[data-tab="'+id+'"]');if(b)nav.appendChild(b)});
+}
+function renderNavOrder(){
+ const box=$('nav-order-list');if(!box)return;box.replaceChildren();
+ [...$('editor-nav').querySelectorAll('.nav-btn')].forEach((b,i)=>{
+  const row=document.createElement('div');row.className='room-item';
+  const t=document.createElement('span');t.textContent=navLabels[b.dataset.tab];
+  const up=document.createElement('button');up.textContent='↑';up.disabled=i===0;
+  up.onclick=()=>{const prev=b.previousElementSibling;if(prev)$('editor-nav').insertBefore(b,prev);renderNavOrder()};
+  const down=document.createElement('button');down.textContent='↓';
+  down.disabled=i===$('editor-nav').children.length-1;
+  down.onclick=()=>{const next=b.nextElementSibling;if(next)$('editor-nav').insertBefore(next,b);renderNavOrder()};
+  row.append(t,up,down);box.appendChild(row);
+ });
+}
+function saveLayout(){
+ const order=[...$('editor-nav').querySelectorAll('.nav-btn')].map(b=>b.dataset.tab);
+ const scale=Number($('ui-size').value);
+ localStorage.setItem(LAYOUT_KEY,JSON.stringify({order,scale}));
+ document.documentElement.style.setProperty('--ui-scale',scale/100);
+ $('ui-size-value').textContent=scale+'%';
+ alert('Налаштування інтерфейсу збережено.');
+}
 function resetLayout(){localStorage.removeItem(LAYOUT_KEY);loadLayout();renderNavOrder()}
-$('ui-size').addEventListener('input',()=>{$('ui-size-value').textContent=$('ui-size').value+'%';document.documentElement.style.setProperty('--ui-scale',Number($('ui-size').value)/100)});
+$('ui-size').addEventListener('input',()=>{
+ $('ui-size-value').textContent=$('ui-size').value+'%';
+ document.documentElement.style.setProperty('--ui-scale',Number($('ui-size').value)/100);
+});
 function returnToReader(){renderRoom(currentRoomId)}
-async function init(){try{await loadStory();$('loading').classList.add('hidden');if(isAdmin)$('editor-button').classList.remove('hidden');renderRoom(story.start)}catch(e){console.error(e);$('loading').textContent='Помилка запуску: '+e.message}}
+async function init(){
+ try{
+  await loadStory();$('loading').classList.add('hidden');
+  if(isAdmin)$('editor-button').classList.remove('hidden');
+  applyProjectSettings();renderRoom(story.start);
+ }catch(e){console.error(e);$('loading').textContent='Помилка запуску: '+e.message}
+}
 init();
 </script>
 </body>
